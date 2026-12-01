@@ -58,7 +58,7 @@ export default function Home() {
             <div className="relative flex min-h-[500px] flex-1 basis-[340px] items-center justify-center">
               <div
                 aria-hidden="true"
-                className="invite-sticker absolute right-[6%] top-2 z-10 flex h-28 w-28 rotate-[10deg] items-center justify-center rounded-full border-2 border-ink bg-sun text-center font-display text-sm font-extrabold leading-tight text-ink"
+                className="invite-sticker absolute right-[6%] top-2 z-10 flex h-28 w-28 rotate-[10deg] items-center justify-center rounded-full px-3 border-2 border-ink bg-sun text-center font-display text-sm font-extrabold leading-tight text-ink"
               >
                 RSVP
                 <br />{t("oneClick")}

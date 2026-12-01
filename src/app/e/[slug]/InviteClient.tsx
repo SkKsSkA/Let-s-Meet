@@ -1,12 +1,12 @@
 "use client";
 
-import { LOCALES, type MessageKey } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
 import { useLocale } from "@/components/LocaleProvider";
 
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { COVER_BG } from "@/lib/cover";
-import { APP_TZ, daysLabel, formatDate, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
+import { daysLabel, formatDate, formatDayMonth, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
 import { getGuestKey, getGuestName, saveGuestName } from "@/lib/guest";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { copyText, formatPhone, normalizeKaspiLink } from "@/lib/pay";
@@ -329,9 +329,9 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
             aria-hidden="true"
             className="flex h-24 w-24 shrink-0 rotate-[10deg] flex-col items-center justify-center rounded-full border-2 border-ink bg-sun font-display font-extrabold leading-none sm:h-36 sm:w-36"
           >
-            <span className="text-4xl sm:text-5xl">{new Date(ev.starts_at).toLocaleDateString(LOCALES[locale].intl, { day: "numeric", timeZone: APP_TZ })}</span>
+            <span className="text-4xl sm:text-5xl">{formatDayMonth(ev.starts_at, locale).day}</span>
             <span className="mt-1 text-base sm:text-xl">
-              {new Date(ev.starts_at).toLocaleDateString(LOCALES[locale].intl, { month: "short", timeZone: APP_TZ }).replace(".", "")}
+              {formatDayMonth(ev.starts_at, locale).month}
             </span>
           </div>
         </div>

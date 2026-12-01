@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CATALOGS, LOCALES } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
 import { isAnalyticsOwner } from "@/lib/owner-analytics";
 import baseline from "@/lib/qazlingua/baseline.json";
@@ -41,7 +42,7 @@ export default async function LocalizationPage({ searchParams }: { searchParams:
   }
   const source = report.source.filter(i => (onlyErrors ? i.severity === "error" : true));
   const before = Object.fromEntries(baseline.summary.map(s => [s.locale, s]));
-  const snapshotDate = new Intl.DateTimeFormat(LOCALES[locale].intl, { dateStyle: "medium", timeStyle: "short" }).format(new Date(report.snapshotAt));
+  const snapshotDate = formatDateTime(report.snapshotAt, locale);
   const categories = [...new Set(GLOSSARY.map(term => term.category))] as TermCategory[];
 
   return (

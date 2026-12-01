@@ -22,14 +22,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, "qazlingua.config.json"), "utf8"));
 
 /** Транспилирует .ts-модули во временную папку и подключает их как CommonJS. */
-export function loadModules(files) {
+export function loadModules(files, aliases = {}) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "qazlingua-"));
   for (const rel of files) {
     const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
-    const js = ts.transpileModule(src, {
+    let js = ts.transpileModule(src, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
       fileName: rel,
     }).outputText;
+    for (const [from, to] of Object.entries(aliases)) {
+      const target = path.relative(path.dirname(path.join(out, rel)), path.join(out, to.replace(/\.tsx?$/, ".js")));
+      js = js.split(`require("${from}")`).join(`require("${target.startsWith(".") ? target : `./${target}`}")`);
+    }
     const dest = path.join(out, rel.replace(/\.tsx?$/, ".js"));
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, js);

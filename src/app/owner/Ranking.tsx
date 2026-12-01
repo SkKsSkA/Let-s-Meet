@@ -1,4 +1,5 @@
-import { LOCALES, type Locale } from "@/lib/i18n";
+import { formatNumber, formatPercent } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
 
 const colors = ["#5d3dcc", "#c23d52", "#147f70", "#b26a14", "#2475b8", "#a13c88"];
 const otherColor = "#777180";
@@ -8,10 +9,8 @@ type Row = { label: string; detail: string; count: number };
 export function Ranking({
   rows, total, locale, otherLabel,
 }: { rows: Row[]; total?: number; locale: Locale; otherLabel: string }) {
-  const number = new Intl.NumberFormat(LOCALES[locale].intl);
-  const percent = new Intl.NumberFormat(LOCALES[locale].intl, {
-    style: "percent", maximumFractionDigits: 1,
-  });
+  const number = { format: (n: number) => formatNumber(n, locale) };
+  const percent = { format: (share: number) => formatPercent(share, locale) };
   const ranked = (total ? rows.slice(0, colors.length) : rows).map((row, index) => ({
     ...row, color: colors[index],
   }));

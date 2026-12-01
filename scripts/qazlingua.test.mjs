@@ -117,3 +117,20 @@ test("глоссарий: 150+ терминов, уникальные id, enforc
   for (const t of GLOSSARY.filter(t => t.enforce)) assert.ok(t.ruStems?.length && t.kkStems?.length, t.id);
 });
 
+test("казахские даты и числа совпадают с CLDR и не зависят от Intl браузера", () => {
+  const fmt = loadModules(["src/lib/i18n/kk-calendar.ts", "src/lib/i18n/ru.ts", "src/lib/i18n/kk.ts", "src/lib/i18n/en.ts", "src/lib/i18n/index.ts", "src/lib/format.ts"], { "@/lib/i18n/kk-calendar": "src/lib/i18n/kk-calendar.ts", "./i18n": "src/lib/i18n/index.ts" })("src/lib/format.ts");
+  for (let m = 0; m < 12; m++) {
+    for (const day of [1, 9, 15, 28]) {
+      const iso = new Date(Date.UTC(2026, m, day, 9, 5)).toISOString();
+      const cldr = new Intl.DateTimeFormat("kk-KZ", { timeZone: "Asia/Almaty", weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+      assert.equal(fmt.formatDate(iso, "kk"), cldr, iso);
+      const short = new Intl.DateTimeFormat("kk-KZ", { timeZone: "Asia/Almaty", month: "short" }).format(new Date(iso)).replace(".", "");
+      assert.equal(fmt.formatDayMonth(iso, "kk").month, short);
+      assert.equal(fmt.formatTime(iso, "kk"), "14:05");
+    }
+  }
+  for (const n of [0, 500, 60000, 1234567]) assert.equal(fmt.formatMoney(n, "kk"), `${new Intl.NumberFormat("kk-KZ").format(n)} ₸`);
+  // В браузере без данных kk Intl дал бы «M12 3» и «60,000» — проверяем, что их нет.
+  assert.doesNotMatch(fmt.formatDate("2026-12-03T14:00:00Z", "kk"), /M\d/);
+  assert.equal(fmt.formatMoney(60000, "kk"), "60 000 ₸");
+});

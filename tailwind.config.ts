@@ -15,8 +15,8 @@ const config: Config = {
         sky: "#7CC8FF",
       },
       fontFamily: {
-        sans: ["Onest", "system-ui", "sans-serif"],
-        display: ["Unbounded", "Onest", "sans-serif"],
+        sans: ["LM Sans", "Inter", "system-ui", "sans-serif"],
+        display: ["LM Display", "Montserrat", "LM Sans", "sans-serif"],
       },
       boxShadow: {
         pop: "5px 5px 0 #120B35",

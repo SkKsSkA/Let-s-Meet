@@ -1,7 +1,7 @@
 /* Let's meet! — service worker.
  * Статика: кэш в первую очередь. Страницы: сеть в первую очередь, при отсутствии сети — последняя сохранённая копия
  * (так гость может открыть уже виденное приглашение без интернета). Запросы к API и Supabase не кэшируются. */
-const CACHE = "lm-v1";
+const CACHE = "lm-v2"; // v2: новые шрифты с казахскими буквами
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/"])).then(() => self.skipWaiting()));
@@ -38,7 +38,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/fonts/")) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

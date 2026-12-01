@@ -1,3 +1,15 @@
+/*
+ * Шрифты лежат на самом сайте (public/fonts) и содержат полный казахский алфавит:
+ * ә ғ қ ң ө ұ ү һ і, а также знак ₸. В прежних Onest и Unbounded этих букв не было,
+ * браузер дорисовывал их чужим шрифтом, и они выделялись в словах.
+ */
+@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-ExtraBold.woff") format("woff"); font-weight: 800 900; font-display: swap; }
+@font-face { font-family: "LM Display"; src: url("/fonts/Montserrat-Variable.woff") format("woff"); font-weight: 100 900; font-display: swap; }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
