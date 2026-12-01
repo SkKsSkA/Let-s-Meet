@@ -1,14 +1,9 @@
 /*
- * Шрифты лежат на самом сайте (public/fonts) и содержат полный казахский алфавит:
- * ә ғ қ ң ө ұ ү һ і, а также знак ₸. В прежних Onest и Unbounded этих букв не было,
- * браузер дорисовывал их чужим шрифтом, и они выделялись в словах.
+ * Один шрифт на весь сайт: Montserrat (вариативный, веса 100–900, один файл).
+ * Лежит на самом сайте (public/fonts) и содержит полный казахский алфавит:
+ * ә ғ қ ң ө ұ ү һ і, а также знак ₸.
  */
-@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "LM Sans"; src: url("/fonts/Inter-ExtraBold.woff") format("woff"); font-weight: 800 900; font-display: swap; }
-@font-face { font-family: "LM Display"; src: url("/fonts/Montserrat-Variable.woff") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "LM Sans"; src: url("/fonts/Montserrat-Variable.woff2") format("woff2"), url("/fonts/Montserrat-Variable.woff") format("woff"); font-weight: 100 900; font-display: swap; }
 
 @tailwind base;
 @tailwind components;
@@ -16,7 +11,7 @@
 
 @layer base {
   html {
-    background: #2d1b7a;
+    background: #2a1a78;
   }
   body {
     @apply bg-night font-sans text-white antialiased;
@@ -34,8 +29,9 @@
   .btn-sun {
     @apply btn bg-sun shadow-pop-sm;
   }
+  /* Вторая кнопка — лавандовая (название класса прежнее) */
   .btn-mint {
-    @apply btn bg-mint shadow-pop-sm;
+    @apply btn bg-violet shadow-pop-sm;
   }
   .btn-dark {
     @apply btn bg-ink text-white shadow-pop-sm;
@@ -67,26 +63,27 @@
   to { opacity: 1; translate: 0 0; }
 }
 
+/* Приглашение: крупнее обычного текста, но без «плакатных» размеров на широких экранах */
 .invite-page {
-  font-size: clamp(1.3125rem, 1.9vw, 1.6875rem);
-  line-height: 1.45;
+  font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  line-height: 1.5;
 }
 
 .invite-grid > section {
   min-width: 0;
-  padding: clamp(1.125rem, 3vw, 2rem);
+  padding: clamp(1.125rem, 2.4vw, 1.75rem);
   overflow-wrap: anywhere;
 }
 
 .invite-grid h2:not(.sr-only) {
-  font-size: clamp(2rem, 3.05vw, 2.75rem);
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
   line-height: 1.15;
 }
 
 .invite-page .field,
 .invite-page :is(.btn-dark, .btn-sun, .btn-mint, .invite-rsvp-button) {
-  min-height: clamp(3.75rem, 5.3vw, 4.75rem);
-  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+  min-height: 3.25rem;
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
   line-height: 1.25;
 }
 
@@ -97,11 +94,11 @@
 
 .invite-page .chip,
 .invite-grid .text-sm {
-  font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
+  font-size: clamp(0.9375rem, 1vw, 1rem);
 }
 
 .invite-page .chip {
-  min-height: 3rem;
+  min-height: 2.5rem;
   padding-block: .35em;
   line-height: 1.25;
 }
@@ -152,8 +149,8 @@
 
 .scroll-invitation__back {
   border-radius: 1rem;
-  background: #a63365;
-  box-shadow: 0 22px 40px #1b0e4f99, 0 7px 0 #7f234f;
+  background: #a64e33;
+  box-shadow: 0 22px 40px #1b0e4f99, 0 7px 0 #7f3823;
 }
 
 .scroll-invitation__card {
@@ -165,9 +162,9 @@
   gap: .3rem;
   padding: 7%;
   border-radius: .8rem;
-  background: linear-gradient(135deg, #fff4b0, #ffd35c);
-  color: #22143e;
-  box-shadow: 0 6px 16px #53284c40;
+  background: linear-gradient(135deg, #e7ffb0, #ff825c);
+  color: #1c143e;
+  box-shadow: 0 6px 16px #31285340;
   transform: translateY(var(--lift, -60%));
 }
 
@@ -175,7 +172,7 @@
   z-index: 3;
   border-radius: 1rem;
   clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-  background: conic-gradient(from 237deg at 50% 55%, #f886bb 124deg, #f36aad 0 249deg, #ff9ac7 0);
+  background: conic-gradient(from 237deg at 50% 55%, #f8a186 124deg, #f38a6a 0 249deg, #ffb29a 0);
 }
 
 .scroll-invitation__flap {
@@ -183,14 +180,14 @@
   height: 58%;
   border-radius: 1rem 1rem 0 0;
   clip-path: polygon(0 0, 100% 0, 53% 96%, 50% 100%, 47% 96%);
-  background: linear-gradient(150deg, #ffb9d7, #f982b6);
+  background: linear-gradient(150deg, #ffc9b9, #f99e82);
   transform-origin: top;
   transform: perspective(850px) rotateX(var(--flap, -175deg));
 }
 
 .meet-scene {
-  --scene-base: #442484;
-  --scene-glow: #a756a8;
+  --scene-base: #372484;
+  --scene-glow: #6656a8;
   display: grid;
   align-items: center;
   overflow: hidden;
@@ -202,13 +199,13 @@
 }
 
 .meet-scene[data-scene="share"] {
-  --scene-base: #293778;
-  --scene-glow: #526bd1;
+  --scene-base: #392978;
+  --scene-glow: #6b52d1;
 }
 
 .meet-scene[data-scene="rsvp"] {
-  --scene-base: #173c54;
-  --scene-glow: #327c78;
+  --scene-base: #231754;
+  --scene-glow: #41327c;
 }
 
 .meet-scene__copy {
@@ -259,7 +256,7 @@
 .meet-share__trail {
   position: absolute;
   inset: 48% 40% 8% 3%;
-  border: 3px dashed #c6deff;
+  border: 3px dashed #d1c6ff;
   border-top: 0;
   border-right: 0;
   border-radius: 12% 0 0 70%;
@@ -280,12 +277,12 @@
   position: absolute;
   inset: 0;
   clip-path: polygon(0 42%, 100% 0, 39% 62%);
-  background: linear-gradient(135deg, #fff4af, #ffe27a);
+  background: linear-gradient(135deg, #e7ffaf, #d7ff7a);
 }
 
 .meet-share__wing + .meet-share__wing {
   clip-path: polygon(39% 62%, 100% 0, 56% 100%);
-  background: linear-gradient(45deg, #e4a43e, #fff1a0);
+  background: linear-gradient(45deg, #e4653e, #e2ffa0);
   transform-origin: 100% 0;
   transform: rotateY(-22deg);
 }
@@ -300,27 +297,27 @@
 
 .meet-rsvp__chip {
   grid-area: 1 / 1;
-  border: 2px solid #22143e;
+  border: 2px solid #1c143e;
   border-radius: 999px;
   padding: .55em 1em;
-  background: #abf6dd;
-  color: #22143e;
+  background: #dff6ab;
+  color: #1c143e;
   font-size: clamp(1.3rem, 4vw, 3.25rem);
   font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 8px 0 #2b786f, 0 18px 30px #102b45a6;
+  box-shadow: 0 8px 0 #3a2b78, 0 18px 30px #1b1045a6;
   transform: translate3d(-14%, calc(var(--first, 85%) * -1.16), 52px) rotate(var(--first-roll, -12deg));
 }
 
 .meet-rsvp__chip:nth-child(2) {
-  background: #ffd767;
-  box-shadow: 0 8px 0 #b46528, 0 18px 30px #102b4590;
+  background: #ff8a67;
+  box-shadow: 0 8px 0 #b44928, 0 18px 30px #1b104590;
   transform: translate3d(calc(var(--second, 85%) * .28), calc(var(--second, 85%) * 1.02), 29px) rotate(12deg);
 }
 
 .meet-rsvp__chip:nth-child(3) {
-  background: #ff9ac7;
-  box-shadow: 0 8px 0 #a33f71, 0 18px 30px #102b4590;
+  background: #ffb29a;
+  box-shadow: 0 8px 0 #a3563f, 0 18px 30px #1b104590;
   transform: translate3d(calc(var(--third, 85%) * -1.86), calc(var(--third, 85%) * .47), 13px) rotate(-16deg);
 }
 
@@ -339,3 +336,136 @@
   }
 }
 
+
+/* ── Шапка сайта ─────────────────────────────────────────────── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid #ffffff1f;
+  background: #2a1a78d9;
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  max-width: 90rem;
+  min-height: 4.25rem;
+  margin: 0 auto;
+  padding: 0.5rem clamp(1rem, 3vw, 2rem);
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #ffffffd9;
+  white-space: nowrap;
+  transition: background-color 150ms, color 150ms;
+}
+.site-nav__link:hover { background: #ffffff14; color: #fff; }
+.site-nav__link[aria-current="page"] { background: #ffffff1f; color: #fff; }
+.btn-compact { min-height: 44px; padding: 0 1.25rem; font-size: 0.95rem; white-space: nowrap; }
+
+/* Переключатель языка: компактная капсула «🌐 Ру ⌄» */
+.lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  border: 1px solid #ffffff33;
+  border-radius: 14px;
+  background: #170e4299;
+  color: #fff;
+  transition: border-color 150ms, background-color 150ms;
+}
+.lang-picker:hover, .lang-picker:focus-within { border-color: #c8f542; background: #170e42; }
+.lang-picker__select {
+  appearance: none;
+  height: 100%;
+  padding: 0 2rem 0 2.15rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-picker__select:focus-visible { outline: none; }
+.lang-picker__select option { background: #170e42; color: #fff; }
+.lang-picker__globe, .lang-picker__chevron {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.lang-picker__globe { left: 0.7rem; opacity: 0.8; }
+.lang-picker__chevron { right: 0.65rem; opacity: 0.7; }
+
+/* Меню на телефоне */
+.mobile-menu { position: relative; }
+.mobile-menu__button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff33;
+  border-radius: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.mobile-menu__button::-webkit-details-marker { display: none; }
+.mobile-menu__button svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.mobile-menu[open] .mobile-menu__button { border-color: #c8f542; background: #170e42; }
+.mobile-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.6rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: min(18rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  border: 2px solid #170e42;
+  border-radius: 1.25rem;
+  background: #2a1a78;
+  box-shadow: 6px 6px 0 #0e0830;
+}
+.mobile-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 0.85rem;
+  border-radius: 0.8rem;
+  font-weight: 600;
+}
+.mobile-menu__link:hover, .mobile-menu__link[aria-current="page"] { background: #ffffff1a; }
+.mobile-menu__rule { margin: 0.4rem 0.5rem; border: 0; border-top: 1px solid #ffffff26; }
+
+/* Нужны на любой странице: кнопка повтора интро и праздничные эффекты. Остальное интро — в intro.css, грузится вместе с роликом. */
+/* Кнопка «Смотреть интро» на главной */
+.intro-replay { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 2px solid rgba(255, 255, 255, 0.6); border-radius: 999px; color: #fff; font-weight: 700; transition: background 0.2s; }
+.intro-replay:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ───────────── Праздничные эффекты (src/lib/celebrate.ts) ───────────── */
+.lm-celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }
+.lm-toast { position: fixed; left: 50%; top: 22%; z-index: 91; max-width: min(560px, calc(100vw - 32px)); padding: 18px 26px; border: 3px solid #130b35; border-radius: 24px; background: #c4ff3b; color: #130b35; box-shadow: 8px 8px 0 #130b35; font-family: "LM Sans", Montserrat, sans-serif; font-weight: 800; font-size: clamp(20px, 3vw, 30px); text-align: center; transform: translateX(-50%); animation: lm-toast-in 0.6s cubic-bezier(.2,1.7,.4,1) both; pointer-events: none; }
+.lm-toast--money { background: #bee85c; }
+.lm-toast--out { animation: lm-toast-out 0.5s ease-in both; }
+@keyframes lm-toast-in { from { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.6) rotate(-6deg); } }
+@keyframes lm-toast-out { to { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.9); } }

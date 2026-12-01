@@ -5,23 +5,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        night: "#2D1B7A", // фон страниц
-        ink: "#1B1340", // контуры и тёмный текст
-        sun: "#FFD43B",
-        coral: "#FF5A3C",
-        violet: "#B9A4FF",
-        mint: "#5EE6B8",
-        pink: "#FF9BD2",
-        sky: "#7CC8FF",
+        /*
+         * Триада на цветовом круге (RYB): сине-фиолетовый, жёлто-зелёный, красно-оранжевый.
+         * Названия токенов прежние, чтобы не переписывать классы во всём проекте:
+         *   night, ink, violet, sky — сине-фиолетовая семья (фон, контур, светлые карточки)
+         *   sun, mint               — жёлто-зелёная семья (лайм — главные кнопки, бледный лайм — плашки)
+         *   coral, pink             — красно-оранжевая семья (акцент и персиковые карточки)
+         */
+        night: "#2A1A78", // фон страниц
+        ink: "#170E42", // контуры и тёмный текст
+        sky: "#9F94FF", // лавандово-сиреневый
+        violet: "#C9C0FF", // светлая лаванда
+        sun: "#C8F542", // лайм, главный акцент
+        mint: "#E6FBA4", // бледный лайм
+        coral: "#FF6A3D", // красно-оранжевый
+        pink: "#FFB49B", // персиковый
       },
       fontFamily: {
-        sans: ["LM Sans", "Inter", "system-ui", "sans-serif"],
-        display: ["LM Display", "Montserrat", "LM Sans", "sans-serif"],
+        // Один шрифт для всего текста; display оставлен как псевдоним для заголовков
+        sans: ["LM Sans", "Montserrat", "system-ui", "sans-serif"],
+        display: ["LM Sans", "Montserrat", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        pop: "5px 5px 0 #120B35",
-        "pop-sm": "3px 3px 0 #120B35",
-        "pop-lg": "8px 8px 0 #120B35",
+        pop: "5px 5px 0 #0E0830",
+        "pop-sm": "3px 3px 0 #0E0830",
+        "pop-lg": "8px 8px 0 #0E0830",
       },
     },
   },

@@ -9,8 +9,8 @@
 
 export type CelebrationKind = "created" | "money" | "yes";
 
-const COLORS = ["#FFD43B", "#FF5A3C", "#B9A4FF", "#5EE6B8", "#FF9BD2", "#7CC8FF"];
-const INK = "#120B35";
+const COLORS = ["#c4ff3b", "#ff6a3c", "#b6a4ff", "#bee85c", "#ffb29b", "#967cff"];
+const INK = "#130b35";
 
 interface Confetti { kind: "confetti"; x: number; y: number; vx: number; vy: number; rot: number; vr: number; w: number; h: number; color: string; tilt: number }
 interface Balloon { kind: "balloon"; x: number; y: number; vy: number; r: number; color: string; phase: number; sway: number }
@@ -52,7 +52,7 @@ function drawBalloon(ctx: CanvasRenderingContext2D, b: Balloon, t: number) {
   const x = b.x + Math.sin(t / 420 + b.phase) * 14 * b.sway;
   ctx.save();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "rgba(255,255,255,0.8)";
+  ctx.strokeStyle = "rgba(255, 255, 255,0.8)";
   ctx.beginPath();
   ctx.moveTo(x, b.y + b.r * 1.2);
   ctx.bezierCurveTo(x - 10, b.y + b.r * 1.9, x + 10, b.y + b.r * 2.4, x - 4, b.y + b.r * 3.2);
@@ -71,7 +71,7 @@ function drawBalloon(ctx: CanvasRenderingContext2D, b: Balloon, t: number) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.fillStyle = "rgba(255, 255, 255,0.55)";
   ctx.beginPath();
   ctx.ellipse(x - b.r * 0.38, b.y - b.r * 0.45, b.r * 0.16, b.r * 0.28, -0.5, 0, Math.PI * 2);
   ctx.fill();
@@ -83,7 +83,7 @@ function drawCoin(ctx: CanvasRenderingContext2D, c: Coin) {
   ctx.save();
   ctx.translate(c.x, c.y);
   ctx.scale(Math.max(squash, 0.12), 1);
-  ctx.fillStyle = "#FFD43B";
+  ctx.fillStyle = "#c4ff3b";
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
@@ -92,11 +92,11 @@ function drawCoin(ctx: CanvasRenderingContext2D, c: Coin) {
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(0, 0, c.r * 0.72, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(18,11,53,0.35)";
+  ctx.strokeStyle = "rgba(19, 11, 53,0.35)";
   ctx.stroke();
   if (squash > 0.45) {
     ctx.fillStyle = INK;
-    ctx.font = `800 ${Math.round(c.r * 1.05)}px "LM Sans", Inter, sans-serif`;
+    ctx.font = `800 ${Math.round(c.r * 1.05)}px "LM Sans", Montserrat, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("₸", 0, 1);

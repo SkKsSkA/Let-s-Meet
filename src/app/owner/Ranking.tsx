@@ -1,7 +1,7 @@
 import { formatNumber, formatPercent } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 
-const colors = ["#5d3dcc", "#c23d52", "#147f70", "#b26a14", "#2475b8", "#a13c88"];
+const colors = ["#5a3dcc", "#c25c3d", "#29147f", "#b23914", "#4224b8", "#a1543c"];
 const otherColor = "#777180";
 
 type Row = { label: string; detail: string; count: number };
