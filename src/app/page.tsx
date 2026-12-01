@@ -1,6 +1,7 @@
 import { serverMessages } from "@/lib/i18n/server";
 import Link from "next/link";
 import { KindCards } from "@/components/KindCards";
+import { IntroFilm, IntroReplayButton } from "@/components/IntroFilm";
 import { ScrollScene } from "@/components/ScrollScene";
 import { SiteHeader } from "@/components/SiteHeader";
 
@@ -25,6 +26,7 @@ export default function Home() {
   ] as const;
   return (
     <div className="relative overflow-clip">
+      <IntroFilm />
       {/* Декоративные цветные формы по краям, за контентом */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 top-28 h-56 w-56 rounded-full bg-pink" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-[430px] h-36 w-36 rounded-full bg-mint" />
@@ -52,6 +54,7 @@ export default function Home() {
                 <Link href="/e/demo" className="btn-mint btn-big">
                   {t("viewExample")}
                 </Link>
+                <IntroReplayButton />
               </div>
             </div>
 

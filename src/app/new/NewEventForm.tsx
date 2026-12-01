@@ -5,6 +5,7 @@ import { useLocale } from "@/components/LocaleProvider";
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { celebrate } from "@/lib/celebrate";
 import { COVER_BG, COVER_ORDER } from "@/lib/cover";
 import { formatKind, KINDS, makeSlug } from "@/lib/format";
 import { getBrowserSupabase } from "@/lib/supabase/client";
@@ -127,6 +128,7 @@ export function NewEventForm() {
       .map((label) => ({ event_id: data.id, label: label.slice(0, 80) }));
     if (items.length) await sb.from("bring_items").insert(items);
 
+    celebrate("created", t("celebrateCreated"));
     router.push(`/dashboard/${data.slug}`);
   }
 

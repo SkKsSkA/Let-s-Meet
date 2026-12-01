@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { COVER_BG } from "@/lib/cover";
 import { daysLabel, formatDate, formatDayMonth, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
+import { celebrate } from "@/lib/celebrate";
 import { getGuestKey, getGuestName, saveGuestName } from "@/lib/guest";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { copyText, formatPhone, normalizeKaspiLink } from "@/lib/pay";
@@ -113,6 +114,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
         await refresh();
         const paid = body.status === "recorded" || body.status === "duplicate";
         setCardNote({ key: paid ? "cardPaidOk" : "cardPending", ok: paid });
+        if (paid) celebrate("money", t("celebratePaid"));
       } catch {
         await refresh();
         setCardNote({ key: "cardPending", ok: false });
@@ -150,6 +152,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
         counts[status] += 1;
         return { ...cur, counts, my_rsvp: status };
       });
+      if (status === "yes") celebrate("yes");
       return;
     }
     const sb = getBrowserSupabase();
@@ -157,7 +160,10 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
     const ok = await call(() =>
       sb.rpc("submit_rsvp", { p_slug: ev.slug, p_guest_key: getGuestKey(), p_name: clean, p_status: status }),
     );
-    if (ok) await refresh();
+    if (ok) {
+      await refresh();
+      if (status === "yes") celebrate("yes");
+    }
   }
 
   async function takeItem(id: string) {
@@ -258,6 +264,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       setPayStep("done");
       setAmount("");
       setPayerHint("");
+      celebrate("money", t("celebratePaid"));
       return;
     }
     const sb = getBrowserSupabase();
@@ -278,6 +285,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       setPayStep("done");
       setAmount("");
       setPayerHint("");
+      celebrate("money", t("celebratePaid"));
     }
   }
 

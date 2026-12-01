@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./intro.css";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";

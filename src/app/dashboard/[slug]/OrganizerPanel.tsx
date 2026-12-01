@@ -5,6 +5,7 @@ import { useLocale } from "@/components/LocaleProvider";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { celebrate } from "@/lib/celebrate";
 import { COVER_BG } from "@/lib/cover";
 import { daysLabel, formatDate, formatFundTitle, formatMoney, formatTime } from "@/lib/format";
 import { randomKey } from "@/lib/guest";
@@ -90,6 +91,7 @@ export function OrganizerPanel({
     const { error: err } = await sb.from("contributions").update({ confirmed: true }).eq("id", id);
     if (err) return setError("confirmFailed");
     setContrib((cur) => cur.map((c) => (c.id === id ? { ...c, confirmed: true } : c)));
+    celebrate("money", t("celebrateConfirmed"));
   }
 
   /** Отклонить ошибочный или неоплаченный взнос. */
