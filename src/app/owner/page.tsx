@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { formatKind } from "@/lib/format";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
 import { getOwnerAnalytics, isAnalyticsOwner } from "@/lib/owner-analytics";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/server";
 
 import { Ranking } from "./Ranking";
 
@@ -15,8 +15,7 @@ export function generateMetadata() {
 }
 
 export default async function OwnerPage({ searchParams }: { searchParams: { period?: string } }) {
-  const db = getServerSupabase();
-  const user = db ? (await db.auth.getUser()).data.user : null;
+  const user = await getCurrentUser();
   if (!user) redirect("/login?next=/owner");
   if (!isAnalyticsOwner(user)) notFound();
 

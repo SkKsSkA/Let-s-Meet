@@ -1,5 +1,5 @@
 import { serverMessages } from "@/lib/i18n/server";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteHeader";
 import { SetupNotice } from "@/components/SetupNotice";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { LoginForm } from "./LoginForm";
@@ -12,8 +12,9 @@ export function generateMetadata() {
 export default function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string } }) {
   const t = serverMessages();
   return (
+    <>
+    <SiteHeader />
     <main className="mx-auto max-w-md px-5 py-8">
-      <Logo />
       {supabaseConfigured ? (
         <div className="card-pop mt-10">
           <h1 className="h-display text-2xl">{t("organizerLogin")}</h1>
@@ -27,5 +28,6 @@ export default function LoginPage({ searchParams }: { searchParams: { next?: str
         <SetupNotice />
       )}
     </main>
+    </>
   );
 }

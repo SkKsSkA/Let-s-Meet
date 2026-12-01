@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useLocale } from "@/components/LocaleProvider";
 import { formatMoney } from "@/lib/format";
 import type { MessageKey } from "@/lib/i18n";
+import { REPLAY_EVENT } from "./IntroReplayButton";
+import "@/app/intro.css";
 
 /**
  * Интро-ролик перед сайтом: пять сцен «от идеи до праздника».
@@ -20,7 +22,6 @@ const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((a, b) => a + b, 0
 const TOTAL = SCENES.reduce((a, b) => a + b, 0);
 const STEP_KEYS: MessageKey[] = ["introStep1", "introStep2", "introStep3", "introStep4", "introStep5"];
 const SEEN = "lm_intro_seen";
-export const REPLAY_EVENT = "lm:intro";
 
 // qazlingua-ignore: инициалы друзей на аватарках, не текст интерфейса
 const LETTERS = "АДМЕТЖ";
@@ -39,14 +40,14 @@ const CONFETTI = Array.from({ length: 70 }, (_, i) => ({
   left: seeded(i, 1) * 100,
   delay: seeded(i, 2) * 2.6,
   dur: 2.4 + seeded(i, 3) * 2.2,
-  color: ["#FFD43B", "#FF5A3C", "#B9A4FF", "#5EE6B8", "#FF9BD2", "#7CC8FF"][i % 6],
+  color: ["#c4ff3b", "#ff6a3c", "#b6a4ff", "#bee85c", "#ffb29b", "#967cff"][i % 6],
   rot: seeded(i, 4) * 360,
 }));
 const BALLOONS = Array.from({ length: 11 }, (_, i) => ({
   left: 4 + seeded(i, 5) * 92,
   delay: 0.3 + seeded(i, 6) * 2.4,
   dur: 4.5 + seeded(i, 7) * 2,
-  color: ["#FFD43B", "#FF5A3C", "#B9A4FF", "#5EE6B8", "#FF9BD2", "#7CC8FF"][(i * 5) % 6],
+  color: ["#c4ff3b", "#ff6a3c", "#b6a4ff", "#bee85c", "#ffb29b", "#967cff"][(i * 5) % 6],
   size: 46 + seeded(i, 8) * 30,
 }));
 const STARS = Array.from({ length: 46 }, (_, i) => ({ left: seeded(i, 9) * 100, top: seeded(i, 10) * 100, delay: seeded(i, 11) * 3, size: 2 + seeded(i, 12) * 3 }));
@@ -190,8 +191,8 @@ export function IntroFilm() {
               </mask>
               <path className="intro-trail__line" d={FLIGHT} mask="url(#intro-trail-mask)" />
               <g opacity="0">
-                <path d="M-34 -16 38 0-34 16-22 0Z" fill="#FFE98A" stroke="#120B35" strokeWidth="4" strokeLinejoin="round" />
-                <path d="M38 0-22 0-30 14Z" fill="#F2C94C" stroke="#120B35" strokeWidth="4" strokeLinejoin="round" />
+                <path d="M-34 -16 38 0-34 16-22 0Z" fill="#dcff8a" stroke="#130b35" strokeWidth="4" strokeLinejoin="round" />
+                <path d="M38 0-22 0-30 14Z" fill="#f2734c" stroke="#130b35" strokeWidth="4" strokeLinejoin="round" />
                 <animateMotion dur="1.9s" begin="0.3s" fill="freeze" rotate="auto" path={FLIGHT} calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines="0.5 0 0.4 1" />
                 <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.85;1" dur="1.9s" begin="0.3s" fill="freeze" />
               </g>
@@ -242,7 +243,7 @@ export function IntroFilm() {
             <span key={i} className="intro-confetti" style={v({ left: `${c.left}%`, background: c.color, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, "--r": `${c.rot}deg` })} />
           ))}
           <div className="intro-crowd">
-            {["#FF9BD2", "#7CC8FF", "#5EE6B8", "#FFD43B"].map((color, i) => (
+            {["#ffb29b", "#967cff", "#bee85c", "#c4ff3b"].map((color, i) => (
               <div key={i} className="intro-dancer" style={v({ "--c": color, "--i": i })}>
                 <span className="intro-dancer__head" />
                 <span className="intro-dancer__body" />
@@ -279,16 +280,5 @@ export function IntroFilm() {
         )}
       </div>
     </div>
-  );
-}
-
-/** Кнопка повторного показа интро (на главной). */
-export function IntroReplayButton({ className = "" }: { className?: string }) {
-  const { t } = useLocale();
-  return (
-    <button type="button" className={`intro-replay ${className}`} onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" /></svg>
-      {t("introReplay")}
-    </button>
   );
 }

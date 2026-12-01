@@ -5,7 +5,7 @@ import { SetupNotice } from "@/components/SetupNotice";
 import { SiteHeader } from "@/components/SiteHeader";
 import { COVER_BG } from "@/lib/cover";
 import { daysLabel, formatDate, formatKind, formatTime } from "@/lib/format";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import { isAnalyticsOwner } from "@/lib/owner-analytics";
 import type { EventRow } from "@/lib/types";
 
@@ -28,7 +28,7 @@ export default async function DashboardPage() {
       </>
     );
   }
-  const { data: auth } = await sb.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) redirect("/login?next=/dashboard");
 
   const { data: events } = await sb
@@ -49,15 +49,17 @@ export default async function DashboardPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-5 pb-12 pt-4 sm:px-8">
+      <main className="mx-auto max-w-[90rem] px-4 pb-12 pt-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="h-display text-3xl">{t("myEvents")}</h1>
-          {isAnalyticsOwner(auth.user) && (
-            <Link href="/owner" className="btn-mint">{t("ownerAnalytics")}</Link>
-          )}
-          <Link href="/new" className="btn-sun">
-            {t("newEvent")}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {isAnalyticsOwner(auth.user) && (
+              <Link href="/owner" className="btn-mint">{t("ownerAnalytics")}</Link>
+            )}
+            <Link href="/new" className="btn-sun">
+              {t("newEvent")}
+            </Link>
+          </div>
         </div>
 
         {list.length === 0 ? (
@@ -68,15 +70,15 @@ export default async function DashboardPage() {
             </Link>
           </div>
         ) : (
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((e) => (
               <li key={e.id}>
-                <Link href={`/dashboard/${e.slug}`} className="block overflow-hidden rounded-3xl border-2 border-ink bg-sky text-ink shadow-pop">
+                <Link href={`/dashboard/${e.slug}`} className="flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-violet text-ink shadow-pop transition-transform hover:-translate-y-1">
                   <div className={`border-b-2 border-ink p-5 ${COVER_BG[e.cover_color]}`}>
                     <span className="rounded-full border-2 border-ink bg-ink px-3 py-1 text-xs font-bold text-white">{formatKind(e.kind, locale)}</span>
-                    <div className="h-display mt-5 text-xl leading-tight">{e.title}</div>
+                    <div className="h-display mt-4 line-clamp-2 text-lg leading-tight">{e.title}</div>
                   </div>
-                  <div className="space-y-1 p-5 text-[15px] font-semibold">
+                  <div className="space-y-1 p-5 text-sm font-semibold">
                     <p>
                       {formatDate(e.starts_at, locale)} · {formatTime(e.starts_at, locale)}
                     </p>

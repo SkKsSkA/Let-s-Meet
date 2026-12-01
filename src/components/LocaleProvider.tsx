@@ -11,7 +11,8 @@ export function useLocale() {
   return { locale, t: translate(locale) };
 }
 
-function LanguagePicker() {
+/** Переключатель языка в шапке: «Ру / Қаз / Eng». Нативный select — работает с клавиатуры и на телефоне. */
+export function LanguagePicker() {
   const router = useRouter();
   const { locale, t } = useLocale();
   const [ready, setReady] = useState(false);
@@ -19,10 +20,14 @@ function LanguagePicker() {
   useEffect(() => setReady(true), []);
 
   return (
-    <div className="relative z-10 mx-auto flex max-w-[90rem] justify-end px-4 pt-3 sm:px-8">
+    <label className="lang-picker">
+      <span className="sr-only">{t("language")}</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="lang-picker__globe">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
+      </svg>
       <select
-        aria-label={t("language")}
-        className="min-h-[44px] rounded-full border border-white/40 bg-ink px-4 py-2 text-base font-bold text-white disabled:opacity-70"
+        className="lang-picker__select"
         value={locale}
         disabled={!ready || pending}
         onChange={(event) => {
@@ -32,18 +37,18 @@ function LanguagePicker() {
         }}
       >
         {(Object.keys(LOCALES) as Locale[]).map((language) => (
-          <option key={language} value={language} lang={language}>{LOCALES[language].label}</option>
+          <option key={language} value={language} lang={language} title={LOCALES[language].label}>
+            {LOCALES[language].short}
+          </option>
         ))}
       </select>
-    </div>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="lang-picker__chevron">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </label>
   );
 }
 
 export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  return (
-    <LocaleContext.Provider value={locale}>
-      <LanguagePicker />
-      {children}
-    </LocaleContext.Provider>
-  );
+  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }

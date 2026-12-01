@@ -9,7 +9,7 @@ import baseline from "@/lib/qazlingua/baseline.json";
 import { GLOSSARY, CATEGORY_TITLES, type TermCategory } from "@/lib/qazlingua/glossary";
 import { RULES, type CatalogLocale, type Issue } from "@/lib/qazlingua/rules";
 import { listReviews, localizationReport, pendingPatch } from "@/lib/qazlingua/server";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { IssueFixer } from "./IssueFixer";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +21,7 @@ export function generateMetadata() {
 const SEVERITY_BG = { error: "bg-coral", warning: "bg-sun", info: "bg-sky" } as const;
 
 export default async function LocalizationPage({ searchParams }: { searchParams: { only?: string } }) {
-  const db = getServerSupabase();
-  const user = db ? (await db.auth.getUser()).data.user : null;
+  const user = await getCurrentUser();
   if (!user) redirect("/login?next=/owner/localization");
   if (!isAnalyticsOwner(user)) notFound();
 

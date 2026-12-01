@@ -11,11 +11,12 @@ export type Locale = keyof typeof messages;
 export type MessageKey = keyof typeof ru;
 export const LOCALE_COOKIE = "meet_locale";
 
+/** label — полное название (в подсказке и панели QazLingua), short — подпись на кнопке в шапке. */
 export const LOCALES = {
-  ru: { label: "Русский", intl: "ru-RU" },
-  kk: { label: "Қазақша", intl: "kk-KZ" },
-  en: { label: "English", intl: "en-GB" },
-} satisfies Record<Locale, { label: string; intl: string }>;
+  ru: { label: "Русский", short: "Ру", intl: "ru-RU" },
+  kk: { label: "Қазақша", short: "Қаз", intl: "kk-KZ" },
+  en: { label: "English", short: "Eng", intl: "en-GB" },
+} satisfies Record<Locale, { label: string; short: string; intl: string }>;
 
 export function resolveLocale(value?: string): Locale {
   return value === "en" || value === "kk" ? value : "ru";

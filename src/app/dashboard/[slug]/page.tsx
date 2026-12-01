@@ -2,7 +2,7 @@ import { serverMessages } from "@/lib/i18n/server";
 import { notFound, redirect } from "next/navigation";
 import { SetupNotice } from "@/components/SetupNotice";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import type { BringItemRow, ContributionRow, EventRow, RsvpRow } from "@/lib/types";
 import { OrganizerPanel } from "./OrganizerPanel";
 
@@ -22,7 +22,7 @@ export default async function OrganizerPage({ params }: { params: { slug: string
       </>
     );
   }
-  const { data: auth } = await sb.auth.getUser();
+  const auth = { user: await getCurrentUser() };
   if (!auth.user) redirect(`/login?next=/dashboard/${params.slug}`);
 
   const { data: event } = await sb

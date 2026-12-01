@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -30,3 +31,14 @@ export function getServerSupabase() {
     },
   );
 }
+
+/**
+ * Текущий пользователь, один запрос к Supabase Auth на всю отрисовку страницы.
+ * Шапка и сама страница раньше спрашивали его отдельно — теперь ответ общий (React cache).
+ */
+export const getCurrentUser = cache(async () => {
+  const sb = getServerSupabase();
+  if (!sb) return null;
+  const { data } = await sb.auth.getUser();
+  return data.user;
+});

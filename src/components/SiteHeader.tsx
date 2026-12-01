@@ -1,38 +1,47 @@
 import { serverMessages } from "@/lib/i18n/server";
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { getServerSupabase } from "@/lib/supabase/server";
+import { HeaderNav, MobileMenu } from "./HeaderNav";
+import { LanguagePicker } from "./LocaleProvider";
+import { getCurrentUser } from "@/lib/supabase/server";
 
+/**
+ * Шапка в одну строку на всю ширину: логотип в левом углу, разделы рядом с ним,
+ * справа язык, аккаунт и «Создать встречу». Прилипает к верху при прокрутке.
+ */
 export async function SiteHeader() {
   const t = serverMessages();
-  const sb = getServerSupabase();
-  const user = sb ? (await sb.auth.getUser()).data.user : null;
+  const user = await getCurrentUser();
 
   return (
-    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
-      <Logo />
-      <nav className="flex flex-wrap items-center gap-2" aria-label={t("mainNav")}>
-        <a href="/#how" className="hidden min-h-[44px] items-center px-3 font-semibold sm:flex">
-          {t("howItWorks")}
-        </a>
-        {user ? (
-          <>
-            <Link href="/dashboard" className="flex min-h-[44px] items-center px-3 font-semibold">
-              {t("myEvents")}
-            </Link>
-            <form action="/auth/signout" method="post">
-              <button className="flex min-h-[44px] items-center px-3 font-semibold underline">{t("signOut")}</button>
-            </form>
-          </>
-        ) : (
-          <Link href="/login" className="flex min-h-[44px] items-center px-3 font-semibold">
-            {t("signIn")}
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Logo />
+        <nav className="hidden xl:block" aria-label={t("mainNav")}>
+          <HeaderNav />
+        </nav>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <LanguagePicker />
+          <div className="hidden items-center gap-1 xl:flex">
+            {user ? (
+              <>
+                <Link href="/dashboard" className="site-nav__link">{t("myEvents")}</Link>
+                <form action="/auth/signout" method="post">
+                  <button className="site-nav__link">{t("signOut")}</button>
+                </form>
+              </>
+            ) : (
+              <Link href="/login" className="site-nav__link">{t("signIn")}</Link>
+            )}
+          </div>
+          <Link href="/new" className="btn-sun btn-compact hidden sm:inline-flex">
+            {t("createEvent")}
           </Link>
-        )}
-        <Link href="/new" className="btn-sun">
-          {t("createEvent")}
-        </Link>
-      </nav>
+          <div className="xl:hidden">
+            <MobileMenu signedIn={Boolean(user)} />
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

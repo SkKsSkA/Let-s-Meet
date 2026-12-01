@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import "./intro.css";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
@@ -16,7 +15,7 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#F3EEFF",
+  themeColor: "#2A1A78",
   width: "device-width",
   initialScale: 1,
 };
@@ -26,8 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={locale}>
       <head>
-        <link rel="preload" href="/fonts/Inter-Regular.woff" as="font" type="font/woff" crossOrigin="" />
-        <link rel="preload" href="/fonts/Montserrat-Variable.woff" as="font" type="font/woff" crossOrigin="" />
+        <link rel="preload" href="/fonts/Montserrat-Variable.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
