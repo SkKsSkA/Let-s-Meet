@@ -4,6 +4,9 @@ import ru from "./ru";
 
 const messages = { ru, kk, en };
 
+/** Каталоги целиком — для проверки качества переводов (QazLingua). */
+export const CATALOGS = messages;
+
 export type Locale = keyof typeof messages;
 export type MessageKey = keyof typeof ru;
 export const LOCALE_COOKIE = "meet_locale";

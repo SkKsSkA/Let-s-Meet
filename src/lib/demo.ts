@@ -29,14 +29,14 @@ export function demoEvent(locale: Locale): EventPublic {
     raised: 12000,
     my_rsvp: null,
     items: [
-      { id: "d1", label: t("cake"), taken_by: locale === "en" ? "Aidana" : "Айдана", mine: false },
-      { id: "d2", label: t("balloons"), taken_by: locale === "en" ? "Daniyar" : "Данияр", mine: false },
+      { id: "d1", label: t("cake"), taken_by: locale === "en" ? "Aidana" : "Айдана", mine: false }, // qazlingua-ignore: имя собственное
+      { id: "d2", label: t("balloons"), taken_by: locale === "en" ? "Daniyar" : "Данияр", mine: false }, // qazlingua-ignore: имя собственное
       { id: "d3", label: t("drinks"), taken_by: null, mine: false },
       { id: "d4", label: t("speaker"), taken_by: null, mine: false },
     ],
     contributions: [
-      { id: "c1", name: locale === "en" ? "Aidana" : "Айдана", amount: 5000, confirmed: true, mine: false },
-      { id: "c2", name: locale === "en" ? "Daniyar" : "Данияр", amount: 7000, confirmed: true, mine: false },
+      { id: "c1", name: locale === "en" ? "Aidana" : "Айдана", amount: 5000, confirmed: true, mine: false }, // qazlingua-ignore: имя собственное
+      { id: "c2", name: locale === "en" ? "Daniyar" : "Данияр", amount: 7000, confirmed: true, mine: false }, // qazlingua-ignore: имя собственное
     ],
   };
 }

@@ -1,14 +1,15 @@
 /** Часовой пояс, в котором показываем время встреч (одинаково на сервере и в браузере). */
 export const APP_TZ = "Asia/Almaty";
 
+/** Внутренние ключи формата в базе. На экран идут только через formatKind(). */
 export const KINDS = [
-  "День рождения",
-  "Вечеринка",
-  "Выезд на природу",
-  "Книжный клуб",
-  "Пробежка",
-  "Настольные игры",
-  "Тимбилдинг",
+  "День рождения", // qazlingua-ignore: ключ в базе
+  "Вечеринка", // qazlingua-ignore: ключ в базе
+  "Выезд на природу", // qazlingua-ignore: ключ в базе
+  "Книжный клуб", // qazlingua-ignore: ключ в базе
+  "Пробежка", // qazlingua-ignore: ключ в базе
+  "Настольные игры", // qazlingua-ignore: ключ в базе
+  "Тимбилдинг", // qazlingua-ignore: ключ в базе
 ] as const;
 
 const KIND_LABELS: Record<(typeof KINDS)[number], MessageKey> = {
@@ -64,8 +65,8 @@ export function daysLabel(iso: string, locale: Locale): string {
   if (d < 0) return t("past");
   if (d === 0) return t("today");
   if (d === 1) return t("tomorrow");
-  const plural = new Intl.PluralRules("ru").select(d);
-  const word = plural === "one" ? "день" : plural === "few" ? "дня" : "дней";
+  const plural = new Intl.PluralRules(LOCALES[locale].intl).select(d);
+  const word = t(plural === "one" ? "dayOne" : plural === "few" ? "dayFew" : "dayMany");
   return t("inDays", { days: d, word });
 }
 

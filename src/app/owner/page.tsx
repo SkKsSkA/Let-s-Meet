@@ -32,7 +32,10 @@ export default async function OwnerPage({ searchParams }: { searchParams: { peri
     <>
       <SiteHeader />
       <main className="mx-auto max-w-5xl space-y-6 px-5 pb-12 pt-4 sm:px-8">
-        <h1 className="h-display text-3xl">{t("ownerAnalytics")}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="h-display text-3xl">{t("ownerAnalytics")}</h1>
+          <Link href="/owner/localization" className="btn-dark">{t("qlOpen")} →</Link>
+        </div>
         <nav className="flex flex-wrap gap-3" aria-label={t("analyticsPeriod")}>
           {periods.map(period => <Link key={period.href} href={period.href}
             aria-current={period.active ? "page" : undefined}

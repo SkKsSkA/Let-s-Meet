@@ -8,7 +8,11 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "login-link": "node scripts/login-link.mjs",
-    "set-password": "node scripts/set-password.mjs"
+    "set-password": "node scripts/set-password.mjs",
+    "i18n:check": "node scripts/qazlingua.mjs",
+    "i18n:report": "node scripts/qazlingua.mjs --no-fail --snapshot --md qazlingua-report.md",
+    "i18n:apply": "node scripts/qazlingua.mjs apply",
+    "test:i18n": "node --test scripts/qazlingua.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

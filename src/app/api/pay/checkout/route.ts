@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getStripe, chargeCurrency, rateLimited, siteOrigin, toMinorUnits } from "@/lib/stripe";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { translate } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { formatFundTitle } from "@/lib/format";
 
 export const runtime = "nodejs";
 
@@ -50,7 +52,7 @@ export async function POST(req: Request) {
           price_data: {
             currency: chargeCurrency(),
             unit_amount: toMinorUnits(amount),
-            product_data: { name: `${ev.goal_title || "Взнос"} · ${ev.title}`.slice(0, 200) },
+            product_data: { name: `${ev.goal_title ? formatFundTitle(ev.goal_title, locale) : translate(locale)("cardProduct")} · ${ev.title}`.slice(0, 200) },
           },
         },
       ],

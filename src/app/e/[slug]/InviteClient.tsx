@@ -4,7 +4,7 @@ import { LOCALES, type MessageKey } from "@/lib/i18n";
 import { useLocale } from "@/components/LocaleProvider";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { COVER_BG } from "@/lib/cover";
 import { APP_TZ, daysLabel, formatDate, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
 import { getGuestKey, getGuestName, saveGuestName } from "@/lib/guest";
@@ -388,7 +388,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
             </p>
           )}
           <p className="mt-4 font-medium">
-            {ev.counts.yes} придут · {ev.counts.maybe} {t("countMaybe")}
+            {t("guestSummary", { yes: ev.counts.yes, maybe: ev.counts.maybe })}
             {total === 0 ? t("firstReply") : ""}
           </p>
         </section>
@@ -651,10 +651,16 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
 
         <footer className="pt-2 text-center font-medium lg:col-span-2">
           <p>
-            {t("madeWith")}{" "}
-            <Link href="/" className="font-bold underline">
-              Let&apos;s meet!
-            </Link>
+            {t("madeWith").split("{brand}").map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && (
+                  <Link href="/" className="font-bold underline">
+                    Let&apos;s meet!
+                  </Link>
+                )}
+                {part}
+              </Fragment>
+            ))}
           </p>
           <Link href="/new" className="mt-1 inline-block min-h-[44px] py-2 font-bold underline">
             {t("createYourEvent")}
