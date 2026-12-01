@@ -5,12 +5,12 @@ import { useLocale } from "@/components/LocaleProvider";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate } from "@/lib/celebrate-lazy";
 import { COVER_BG } from "@/lib/cover";
 import { daysLabel, formatDate, formatFundTitle, formatMoney, formatTime } from "@/lib/format";
 import { randomKey } from "@/lib/guest";
 import { formatPhone, normalizeKaspiLink, normalizePhone } from "@/lib/pay";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { loadBrowserSupabase } from "@/lib/supabase/client-lazy";
 import type { BringItemRow, ContributionRow, EventRow, RsvpRow, RsvpStatus } from "@/lib/types";
 
 const STATUS_BG: Record<RsvpStatus, string> = { yes: "bg-sun", maybe: "bg-violet", no: "bg-pink" };
@@ -86,7 +86,7 @@ export function OrganizerPanel({
   }
 
   async function confirm(id: string) {
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const { error: err } = await sb.from("contributions").update({ confirmed: true }).eq("id", id);
     if (err) return setError("confirmFailed");
@@ -96,7 +96,7 @@ export function OrganizerPanel({
 
   /** Отклонить ошибочный или неоплаченный взнос. */
   async function reject(id: string) {
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const { error: err } = await sb.from("contributions").delete().eq("id", id);
     if (err) return setError("rejectFailed");
@@ -107,7 +107,7 @@ export function OrganizerPanel({
   async function addManual(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     const nameClean = manualName.trim();
     const value = Math.round(Number(manualAmount.replace(/\s/g, "")));
     if (!sb) return;
@@ -128,7 +128,7 @@ export function OrganizerPanel({
     e.preventDefault();
     setError("");
     setPayNote("");
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const phone = payPhone.trim() ? normalizePhone(payPhone) : null;
     if (payPhone.trim() && !phone) return setError("phoneFormat");
@@ -147,7 +147,7 @@ export function OrganizerPanel({
   async function addItem(e: React.FormEvent) {
     e.preventDefault();
     const label = newItem.trim();
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!label || !sb) return;
     const { data, error: err } = await sb
       .from("bring_items")
@@ -160,7 +160,7 @@ export function OrganizerPanel({
   }
 
   async function removeItem(id: string) {
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const { error: err } = await sb.from("bring_items").delete().eq("id", id);
     if (err) return setError("removeItemFailed");

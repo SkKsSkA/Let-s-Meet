@@ -9,6 +9,10 @@ export async function middleware(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let response = NextResponse.next({ request });
   if (!url || !key) return response;
+  // Гость без сессии (большинство открытий приглашений): обновлять нечего, к Supabase не ходим.
+  if (!request.cookies.getAll().some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"))) {
+    return response;
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {

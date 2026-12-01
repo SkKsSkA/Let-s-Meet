@@ -5,10 +5,10 @@ import { useLocale } from "@/components/LocaleProvider";
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate } from "@/lib/celebrate-lazy";
 import { COVER_BG, COVER_ORDER } from "@/lib/cover";
 import { formatKind, KINDS, makeSlug } from "@/lib/format";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { loadBrowserSupabase } from "@/lib/supabase/client-lazy";
 import { normalizeKaspiLink, normalizePhone } from "@/lib/pay";
 import type { CoverColor, Visibility } from "@/lib/types";
 import { eventStartIso, fundTarget, type AgentDraft } from "@/lib/event-agent";
@@ -65,7 +65,7 @@ export function NewEventForm() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     if (!title.trim()) return setError("needTitle");
     const startsAtIso = eventStartIso(startsAt);

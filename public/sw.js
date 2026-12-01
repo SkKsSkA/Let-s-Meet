@@ -1,7 +1,7 @@
 /* Let's meet! — service worker.
  * Статика: кэш в первую очередь. Страницы: сеть в первую очередь, при отсутствии сети — последняя сохранённая копия
  * (так гость может открыть уже виденное приглашение без интернета). Запросы к API и Supabase не кэшируются. */
-const CACHE = "lm-v2"; // v2: новые шрифты с казахскими буквами
+const CACHE = "lm-v3"; // v3: один шрифт (woff2), новая палитра
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/"])).then(() => self.skipWaiting()));

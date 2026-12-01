@@ -7,9 +7,9 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { COVER_BG } from "@/lib/cover";
 import { daysLabel, formatDate, formatDayMonth, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate } from "@/lib/celebrate-lazy";
 import { getGuestKey, getGuestName, saveGuestName } from "@/lib/guest";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { loadBrowserSupabase } from "@/lib/supabase/client-lazy";
 import { copyText, formatPhone, normalizeKaspiLink } from "@/lib/pay";
 import type { EventPublic, RsvpStatus } from "@/lib/types";
 
@@ -83,7 +83,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
   const pledgeAmount = Math.round(Number(amount.replace(/\s/g, "")));
 
   const refresh = useCallback(async () => {
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const { data } = await sb.rpc("get_event_public", { p_slug: initial.slug, p_guest_key: getGuestKey() });
     if (data) setEv(data as EventPublic);
@@ -155,7 +155,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       if (status === "yes") celebrate("yes");
       return;
     }
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const ok = await call(() =>
       sb.rpc("submit_rsvp", { p_slug: ev.slug, p_guest_key: getGuestKey(), p_name: clean, p_status: status }),
@@ -180,7 +180,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       }));
       return;
     }
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const ok = await call(() => sb.rpc("claim_item", { p_item_id: id, p_guest_key: getGuestKey(), p_name: clean }));
     if (ok) await refresh();
@@ -194,7 +194,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       }));
       return;
     }
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const ok = await call(() => sb.rpc("release_item", { p_item_id: id, p_guest_key: getGuestKey() }));
     if (ok) await refresh();
@@ -267,7 +267,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       celebrate("money", t("celebratePaid"));
       return;
     }
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const ok = await call(
       () =>
@@ -294,7 +294,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
       setEv((cur) => ({ ...cur, contributions: cur.contributions.filter((c) => c.id !== id) }));
       return;
     }
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb) return;
     const ok = await call(() => sb.rpc("cancel_pledge", { p_id: id, p_guest_key: getGuestKey() }), setMoneyError);
     if (ok) await refresh();
@@ -328,23 +328,23 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
 
   return (
     <main className="invite-page mx-auto max-w-[90rem] px-4 pb-12 pt-4 sm:px-8 sm:pt-8">
-      <header className={`rounded-[32px] border-2 border-ink p-5 text-ink shadow-pop-lg sm:p-9 lg:p-12 ${COVER_BG[ev.cover_color]}`}>
-        <div className="flex items-start justify-between gap-4">
-          <span className="rounded-full border-2 border-ink bg-ink px-4 py-2 font-bold text-white">
+      <header className={`flex items-start justify-between gap-4 rounded-[32px] border-2 border-ink p-5 text-ink shadow-pop-lg sm:p-8 lg:p-10 ${COVER_BG[ev.cover_color]}`}>
+        <div className="min-w-0">
+          <span className="inline-block rounded-full border-2 border-ink bg-ink px-4 py-1.5 text-sm font-bold text-white">
             {formatKind(ev.kind, locale)}
           </span>
-          <div
-            aria-hidden="true"
-            className="flex h-24 w-24 shrink-0 rotate-[10deg] flex-col items-center justify-center rounded-full border-2 border-ink bg-sun font-display font-extrabold leading-none sm:h-36 sm:w-36"
-          >
-            <span className="text-4xl sm:text-5xl">{formatDayMonth(ev.starts_at, locale).day}</span>
-            <span className="mt-1 text-base sm:text-xl">
-              {formatDayMonth(ev.starts_at, locale).month}
-            </span>
-          </div>
+          <h1 className="h-display mt-5 max-w-6xl break-words text-[clamp(2.25rem,5vw,4rem)] leading-[1.06]">{ev.title}</h1>
+          <p className="mt-3 font-semibold">{daysLabel(ev.starts_at, locale)}</p>
         </div>
-        <h1 className="h-display mt-4 max-w-6xl break-words text-[clamp(2.65rem,6.5vw,5.75rem)] leading-[1.06]">{ev.title}</h1>
-        <p className="mt-3 font-semibold">{daysLabel(ev.starts_at, locale)}</p>
+        <div
+          aria-hidden="true"
+          className="flex h-20 w-20 shrink-0 rotate-[10deg] flex-col items-center justify-center rounded-full border-2 border-ink bg-sun font-display font-extrabold leading-none sm:h-28 sm:w-28"
+        >
+          <span className="text-3xl sm:text-4xl">{formatDayMonth(ev.starts_at, locale).day}</span>
+          <span className="mt-1 text-sm sm:text-lg">
+            {formatDayMonth(ev.starts_at, locale).month}
+          </span>
+        </div>
       </header>
 
       <div className="invite-grid mt-6 grid gap-5 lg:mt-8 lg:grid-cols-2 lg:gap-7">

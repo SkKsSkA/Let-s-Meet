@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { loadBrowserSupabase } from "@/lib/supabase/client-lazy";
 
 const modes = [
   { value: "password", label: "signInTab" },
@@ -24,7 +24,7 @@ export function LoginForm({ next }: { next?: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const sb = getBrowserSupabase();
+    const sb = await loadBrowserSupabase();
     if (!sb || busy) return;
 
     setError("");
