@@ -2,12 +2,22 @@
 
 import { useState, type FormEvent } from "react";
 import { useLocale } from "@/components/LocaleProvider";
-import { eventStartIso, fundAmount, fundTarget, type AgentDraft } from "@/lib/event-agent";
-import { formatDate, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
+import { eventStartIso, fundAmount, fundTarget, type AgentDraft, type AgentFallbackReason } from "@/lib/event-agent";
+import { formatDate, formatKind, formatMoney, formatTime } from "@/lib/format";
 import type { VenueForecast } from "@/lib/venue-forecast";
 import type { MessageKey } from "@/lib/i18n";
 
+import { VenuePicker } from "./VenuePicker";
+
 type Step = "request" | "when" | "where" | "fund" | "review" | "applied";
+
+const fallbackMessages: Record<AgentFallbackReason, MessageKey> = {
+  notConfigured: "agentGeminiNotConfigured",
+  keyRejected: "agentGeminiKeyRejected",
+  quota: "agentGeminiQuota",
+  timeout: "agentGeminiTimeout",
+  unavailable: "agentGeminiUnavailable",
+};
 
 function nextStep(draft: AgentDraft, venueSkipped: boolean): Step {
   if (!draft.starts_at) return "when";
@@ -26,7 +36,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
   const [busy, setBusy] = useState(false);
   const [forecast, setForecast] = useState<VenueForecast>();
   const [requestId, setRequestId] = useState<string>();
-  const [fallback, setFallback] = useState(false);
+  const [fallbackReason, setFallbackReason] = useState<AgentFallbackReason>();
   const [notice, setNotice] = useState<MessageKey | "">("");
 
   const perGuest = draft?.fund?.perGuest;
@@ -47,7 +57,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
     setPlace("");
     setTotal("");
     setNotice("");
-    setFallback(false);
+    setFallbackReason(undefined);
     setRequestId(undefined);
     setForecast(undefined);
   }
@@ -69,10 +79,10 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
           setNotice(response.status === 401 ? "agentSignIn" : response.status === 400 ? "draftLength" : "draftFailed");
           return;
         }
-        const result = (await response.json()) as { draft: AgentDraft; source: "ai" | "fallback"; requestId?: string; forecast?: VenueForecast };
+        const result = (await response.json()) as { draft: AgentDraft; source: "ai" | "fallback"; requestId?: string; forecast?: VenueForecast; fallbackReason?: AgentFallbackReason };
         setRequestId(result.requestId);
         setForecast(result.forecast);
-        setFallback(result.source === "fallback");
+        setFallbackReason(result.source === "fallback" ? result.fallbackReason ?? "unavailable" : undefined);
         move(result.draft);
       } catch {
         setNotice("draftOffline");
@@ -116,17 +126,18 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
           <button type="submit" className="btn-sun w-full disabled:opacity-60" disabled={busy || prompt.trim().length < 3}>
             {busy ? t("drafting") : t("agentStart")}
           </button>
+          {busy && <p role="status" className="text-sm">{t("agentGeminiWaiting")}</p>}
         </>
       )}
       {draft && step !== "applied" && (
         <section className="space-y-3 rounded-2xl border-2 border-ink bg-white/75 p-4" aria-label={t("agentPlan")}>
-          <p role="status" className="font-bold">{t(fallback ? "draftFallback" : "draftGemini")}</p>
+          <p role="status" className="font-bold">{t(fallbackReason ? "draftFallback" : "draftGemini")}</p>
+          {fallbackReason && <p className="text-sm">{t(fallbackMessages[fallbackReason])}</p>}
           <p className="text-sm font-semibold">{formatKind(draft.kind, locale)}</p>
           <h3 className="h-display text-xl">{draft.title}</h3>
           {draft.description && <p>{draft.description}</p>}
           <dl className="space-y-3">
             <div><dt className="font-bold">{t("location")}</dt><dd>{[draft.location_name, draft.address].filter(Boolean).join(", ") || t("venueTbd")}</dd>
-              {draft.venueSearch && <dd><a href={mapLink(draft.venueSearch, "")} target="_blank" rel="noreferrer" className="font-semibold underline">{t("agentVenueSearch")}</a></dd>}
             </div>
             {draft.dress_code.length > 0 && <div><dt className="font-bold">{t("dressCode")}</dt><dd>{draft.dress_code.join(", ")}</dd></div>}
             {draft.bring.length > 0 && <div><dt className="font-bold">{t("whoBringsWhat")}</dt><dd>{draft.bring.join(", ")}</dd></div>}
@@ -136,6 +147,22 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
               </div>
             )}
           </dl>
+          {draft.agenda && (
+            <div><h4 className="font-bold">{t("eventAgenda")}</h4><p className="whitespace-pre-line">{draft.agenda}</p></div>
+          )}
+          {draft.venueSearch && (
+            <VenuePicker
+              key={draft.venueSearch}
+              initialQuery={draft.venueSearch}
+              selectedName={draft.location_name}
+              selectedAddress={draft.address}
+              onSelect={place => {
+                const selected = { ...draft, location_name: place.name, address: place.address };
+                if (step === "where") move(selected);
+                else setDraft(selected);
+              }}
+            />
+          )}
           {forecast && (
             <aside className="rounded-xl border border-ink/25 bg-white p-3">
               <h4 className="font-bold">{t("agentVenueForecast")}</h4>

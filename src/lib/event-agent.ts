@@ -3,8 +3,11 @@ import type { AiDraft } from "./types";
 
 export const MAX_FUND_TARGET = 10_000_000;
 
+export type AgentFallbackReason = "notConfigured" | "keyRejected" | "quota" | "timeout" | "unavailable";
+
 export type AgentDraft = AiDraft & {
   venueSearch?: string;
+  agenda?: string;
   estimatePerGuest?: number;
   date_hint: string | null;
   address: string;

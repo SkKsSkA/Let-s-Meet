@@ -1,7 +1,8 @@
 import { predictVenue } from "@/lib/venue-forecast";
+import { suggestedVenueQuery } from "@/lib/places";
 import { suggestEventDetails } from "@/lib/event-suggestions";
 import { NextResponse } from "next/server";
-import { eventStartIso, fundAmount, type AgentDraft } from "@/lib/event-agent";
+import { eventStartIso, fundAmount, type AgentDraft, type AgentFallbackReason } from "@/lib/event-agent";
 import { APP_TZ, formatKind, KINDS } from "@/lib/format";
 import { LOCALES, translate, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
@@ -123,7 +124,7 @@ function fallbackBudget(prompt: string) {
   const amount = prompt.match(/(?:^|\s)(\d{1,3}(?:[\u00a0\u202f ,]\d{3})+|\d+)\s*(?:₸|тенге|теңге|kzt)/iu);
   const perGuest = Boolean(amount && (
     /(?:^|\s)по\s*$/iu.test(prompt.slice(0, amount.index))
-    || /^(?:\s*(?:с человека|адам басына|әр адамнан|per (?:person|guest)|each))/iu.test(prompt.slice((amount.index ?? 0) + amount[0].length))
+    || /^(?:\s*(?:с человека|на человека|адам басына|әр адамнан|per (?:person|guest)|each))/iu.test(prompt.slice((amount.index ?? 0) + amount[0].length))
     || /(?:әр адамнан|бір адамға)\s*$/iu.test(prompt.slice(0, amount.index))
   ));
   const collect = /скин|скиды|соб(?:рать|ер[её]м|ираем)\s+(?:деньги|по|на)|сбор\s+(?:денег|на)|ақша жина|жарна|\b(?:chip in|collect money|fundrais\w*|contributions?)\b/iu.test(prompt);
@@ -172,6 +173,7 @@ function sanitize(raw: unknown): AgentDraft | null {
     date_hint: sanitizeDate(o.date_hint),
     address: str(o.address, 200),
     venueSearch: str(o.venueSearch, 120),
+    agenda: str(o.agenda, 1600),
     estimatePerGuest: o.estimatePerGuest === 0 ? 0 : fundAmount(o.estimatePerGuest) ?? undefined,
     fund: sanitizeFund(o.fund),
     location_name: str(o.location_name, 120),
@@ -211,6 +213,7 @@ const planFields = {
   venueSearch: textField,
   dress_code: labels,
   bring: labels,
+  agenda: textField,
   estimatePerGuest: { type: "integer", minimum: 0, description: "KZT per person, within the user's budget. Use zero for a free event." },
   fund: {
     type: ["object", "null"],
@@ -220,7 +223,9 @@ const planFields = {
 };
 const planSchema = { type: "object", properties: planFields, required: Object.keys(planFields) };
 
-async function aiDraft(prompt: string, key: string, locale: Locale, agent: boolean): Promise<AgentDraft | null> {
+type GeminiResult = { draft: AgentDraft } | { reason: AgentFallbackReason };
+
+async function aiDraft(prompt: string, key: string, locale: Locale, agent: boolean): Promise<GeminiResult> {
   const now = nowLocal();
   const system = [
     "Ты помощник сервиса организации встреч Let's meet!.",
@@ -231,16 +236,17 @@ async function aiDraft(prompt: string, key: string, locale: Locale, agent: boole
     "Верни ТОЛЬКО JSON без пояснений и без markdown. Основные поля:",
     `{"kind": одно из ${JSON.stringify(KINDS)}, "title": строка, "description": строка, "starts_at": "YYYY-MM-DDTHH:mm" или null, "location_name": строка или "", "dress_code": [до 3 коротких пометок] или [], "bring": [до 6 предметов «что принести»] или []}`,
     ...(agent ? [
+      "In agenda, suggest 3–5 short lines for a practical run of show. Use clock times only if the starting time is explicit. Otherwise use relative offsets such as +00:30. Respect the activities and duration the organizer provides.",
       "In the invitation description, propose one concrete activity adapted to the group. Respect the stated venue, mobility, equipment and spending constraints in each suggestion. Give a practical per-person estimate within the stated limit.",
       'Also include "date_hint": "YYYY-MM-DD" or null, "address": string or "", and "fund": null or {"title": string, "total": integer or null, "perGuest": integer or null, "guestCount": integer or null}. Use KZT for money.',
-      "Use null for starts_at unless the user explicitly gives both a day and a time. If the day is known, include date_hint even when the time is missing. Never invent a start time, a street address, a booking, guest counts or actual prices. Include venueSearch, a short map search query for the venue type or given name, with the city if specified. Suggest a suitable type of venue, dress code, useful items and a rough per-person KZT budget (numeric estimatePerGuest) tailored to the activity, audience and any stated constraints. Preserve user-provided details. Keep estimated costs separate from fund. Set fund to null unless the user asked to collect money. Never repeat payment details in the event description.",
+      "Use null for starts_at unless the user explicitly gives both a day and a time. If the day is known, include date_hint even when the time is missing. Never invent a start time, a street address, a booking, guest counts or actual prices. Include venueSearch, a short business or venue category search query for the 2GIS catalog, followed by the city. Use the city supplied by the user and default to Almaty if none is supplied. Keep the query focused on one type or venue name and the city or district. Suggest a suitable type of venue, dress code, useful items and a rough per-person KZT budget (numeric estimatePerGuest) tailored to the activity, audience and any stated constraints. Preserve user-provided details. Keep estimated costs separate from fund. Set fund to null unless the user asked to collect money. Never repeat payment details in the event description.",
     ] : []),
   ].join("\n");
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  const timer = setTimeout(() => ctrl.abort(), 35_000);
   try {
-    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const generate = () => fetch(url, {
       method: "POST",
@@ -266,7 +272,15 @@ async function aiDraft(prompt: string, key: string, locale: Locale, agent: boole
       await new Promise(resolve => setTimeout(resolve, 750));
       res = await generate();
     }
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (res.status === 429) return { reason: "quota" };
+      if (res.status === 401 || res.status === 403) return { reason: "keyRejected" };
+      if (res.status === 400) {
+        const data = await res.json().catch(() => null) as { error?: { details?: { reason?: string }[] } } | null;
+        if (data?.error?.details?.some(detail => detail.reason === "API_KEY_INVALID")) return { reason: "keyRejected" };
+      }
+      return { reason: "unavailable" };
+    }
     const response = (await res.json()) as {
       candidates?: {
         finishReason?: string;
@@ -274,11 +288,12 @@ async function aiDraft(prompt: string, key: string, locale: Locale, agent: boole
       }[];
     };
     const candidate = response.candidates?.[0];
-    if (candidate?.finishReason !== "STOP") return null;
+    if (candidate?.finishReason !== "STOP") return { reason: "unavailable" };
     const text = candidate.content?.parts?.filter(part => !part.thought).map(part => part.text ?? "").join("");
-    return text ? sanitize(JSON.parse(text)) : null;
+    const draft = text ? sanitize(JSON.parse(text)) : null;
+    return draft ? { draft } : { reason: "unavailable" };
   } catch {
-    return null;
+    return { reason: ctrl.signal.aborted ? "timeout" : "unavailable" };
   } finally {
     clearTimeout(timer);
   }
@@ -308,13 +323,18 @@ export async function POST(request: Request) {
 
   const key = process.env.GEMINI_API_KEY?.trim();
   const locale = getLocale();
-  const viaAi = key ? await aiDraft(prompt, key, locale, agent) : null;
+  const result: GeminiResult = key ? await aiDraft(prompt, key, locale, agent) : { reason: "notConfigured" };
+  const viaAi = "draft" in result ? result.draft : null;
   const parsed = viaAi ?? fallbackDraft(prompt, locale, agent);
   if (agent) {
     const time = requestedTime(prompt, true);
     const date = parsed.starts_at?.slice(0, 10) ?? parsed.date_hint;
+    const details = viaAi ?? suggestEventDetails(parsed, locale);
+    const query = details.venueSearch || suggestEventDetails(details, locale).venueSearch || "";
     const draft = {
-      ...(viaAi ?? suggestEventDetails(parsed, locale)),
+      ...details,
+      agenda: details.agenda || translate(locale)("agendaDefault"),
+      venueSearch: viaAi?.venueSearch || suggestedVenueQuery(query, prompt),
       starts_at: date && time ? date + "T" + time : null,
       date_hint: date,
     };
@@ -324,7 +344,7 @@ export async function POST(request: Request) {
     const [request, history] = await Promise.all([
       admin?.from("agent_requests")
         .insert({ organizer_id: organizerId, kind: topic, source })
-        .select("id").single(),
+        .select("id").abortSignal(AbortSignal.timeout(2500)).single(),
       topic && sb ? sb.from("events").select("location_name")
         .eq("visibility", "public").eq("kind", topic)
         .lte("starts_at", new Date().toISOString())
@@ -335,8 +355,11 @@ export async function POST(request: Request) {
     const forecast = history?.data
       ? predictVenue(history.data.map(row => row.location_name))
       : undefined;
-    return NextResponse.json({ draft, source, requestId: request?.data?.id, forecast });
+    return NextResponse.json({
+      draft, source, requestId: request?.data?.id, forecast,
+      ...("reason" in result ? { fallbackReason: result.reason } : {}),
+    });
   }
-  const { date_hint, address, fund, estimatePerGuest, venueSearch, ...draft } = parsed;
+  const { date_hint, address, fund, estimatePerGuest, venueSearch, agenda, ...draft } = parsed;
   return NextResponse.json({ draft, source: viaAi ? "ai" : "fallback" });
 }

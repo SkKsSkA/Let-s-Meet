@@ -7,7 +7,8 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 # ИИ-помощник (необязательно). Без ключа работает простой запасной вариант.
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.1-flash-lite
+# Необязательно. По умолчанию планировщик использует gemini-3.5-flash-lite.
+GEMINI_MODEL=
 
 # ───── Тестовая оплата картой (Stripe, test-режим) ─────
 # Ключи из dashboard.stripe.com/test/apikeys. Секретный ключ только на сервере, в браузер не попадает.
@@ -27,3 +28,6 @@ ANALYTICS_OWNER_ID=
 
 # Optional: same random key on the web server and in GitHub Actions secrets
 CRON_SECRET=
+
+# Optional: server-only key for in-app 2GIS Places API search
+DGIS_PLACES_API_KEY=
