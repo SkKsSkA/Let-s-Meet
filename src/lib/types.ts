@@ -25,6 +25,11 @@ export interface EventPublic {
   title: string;
   description: string;
   starts_at: string;
+  agenda?: string;
+  guest_question?: string;
+  guest_answer?: string;
+  album_open?: boolean;
+  schedule_change?: { at: string; time: boolean; place: boolean } | null;
   location_name: string;
   address: string;
   lat: number | null;
@@ -51,6 +56,9 @@ export interface EventRow {
   kind: string;
   title: string;
   description: string;
+  agenda: string;
+  guest_question: string;
+  album_open: boolean;
   starts_at: string;
   location_name: string;
   address: string;
@@ -68,6 +76,8 @@ export interface EventRow {
 export interface RsvpRow {
   id: string;
   guest_name: string;
+  guest_answer?: string;
+  answered_question?: string;
   status: RsvpStatus;
   created_at: string;
 }
