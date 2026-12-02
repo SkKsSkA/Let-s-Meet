@@ -25,6 +25,8 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname === "/owner" || url.pathname.startsWith("/owner/")) return;
 
+  if (url.pathname.startsWith("/team/")) return;
+
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
