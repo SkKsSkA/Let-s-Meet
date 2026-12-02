@@ -72,8 +72,8 @@ export default async function DashboardPage() {
         ) : (
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((e) => (
-              <li key={e.id}>
-                <Link href={`/dashboard/${e.slug}`} className="flex h-full flex-col overflow-hidden rounded-3xl border-2 border-ink bg-violet text-ink shadow-pop transition-transform hover:-translate-y-1">
+              <li key={e.id} className="flex flex-col overflow-hidden rounded-3xl border-2 border-ink bg-violet text-ink shadow-pop transition-transform hover:-translate-y-1">
+                <Link href={`/dashboard/${e.slug}`} className="flex flex-1 flex-col">
                   <div className={`border-b-2 border-ink p-5 ${COVER_BG[e.cover_color]}`}>
                     <span className="rounded-full border-2 border-ink bg-ink px-3 py-1 text-xs font-bold text-white">{formatKind(e.kind, locale)}</span>
                     <div className="h-display mt-4 line-clamp-2 text-lg leading-tight">{e.title}</div>
@@ -86,6 +86,14 @@ export default async function DashboardPage() {
                     <p className="font-medium">{t("goingCount", { count: counts[e.id] ?? 0 })}</p>
                   </div>
                 </Link>
+                <div className="flex flex-wrap gap-2 border-t border-ink/20 px-5 py-3">
+                  <Link href={`/new?edit=${e.slug}`} aria-label={t("editEventFor", { title: e.title })} className="chip bg-sun">
+                    {t("editEvent")}
+                  </Link>
+                  <Link href={`/new?duplicate=${e.slug}`} aria-label={t("duplicateEventFor", { title: e.title })} className="chip bg-white">
+                    {t("duplicateEvent")}
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

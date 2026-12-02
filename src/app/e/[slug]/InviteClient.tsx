@@ -6,11 +6,12 @@ import { useLocale } from "@/components/LocaleProvider";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { COVER_BG } from "@/lib/cover";
-import { daysLabel, formatDate, formatDayMonth, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
+import { daysLabel, formatDate, formatDateTime, formatDayMonth, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
 import { celebrate } from "@/lib/celebrate-lazy";
 import { getGuestKey, getGuestName, saveGuestName } from "@/lib/guest";
 import { loadBrowserSupabase } from "@/lib/supabase/client-lazy";
 import { copyText, formatPhone, normalizeKaspiLink } from "@/lib/pay";
+import { EventAlbum } from "@/components/EventAlbum";
 import type { EventPublic, RsvpStatus } from "@/lib/types";
 
 
@@ -81,6 +82,10 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
   const cardOn = !demo && process.env.NEXT_PUBLIC_CARD_PAYMENTS === "test";
   const canPay = demo || kaspiOn || cardOn;
   const pledgeAmount = Math.round(Number(amount.replace(/\s/g, "")));
+
+  const [questionAnswer, setQuestionAnswer] = useState<{ question: string; value: string }>();
+  const question = ev.guest_question ?? "";
+  const answerValue = questionAnswer?.question === question ? questionAnswer.value : ev.guest_answer ?? "";
 
   const refresh = useCallback(async () => {
     const sb = await loadBrowserSupabase();
@@ -158,7 +163,10 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
     const sb = await loadBrowserSupabase();
     if (!sb) return;
     const ok = await call(() =>
-      sb.rpc("submit_rsvp", { p_slug: ev.slug, p_guest_key: getGuestKey(), p_name: clean, p_status: status }),
+      question ? sb.rpc("submit_rsvp_with_answer", {
+        p_slug: ev.slug, p_guest_key: getGuestKey(), p_name: clean, p_status: status,
+        p_question: question, p_answer: answerValue,
+      }) : sb.rpc("submit_rsvp", { p_slug: ev.slug, p_guest_key: getGuestKey(), p_name: clean, p_status: status }),
     );
     if (ok) {
       await refresh();
@@ -347,6 +355,16 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
         </div>
       </header>
 
+      {ev.schedule_change && (
+        <aside className="mt-5 rounded-2xl border-2 border-ink bg-sun px-5 py-4 text-ink">
+          <p className="font-bold">{t(ev.schedule_change.time && ev.schedule_change.place
+            ? "eventTimeAndPlaceChanged" : ev.schedule_change.time ? "eventTimeChanged" : "eventPlaceChanged")}</p>
+          <time dateTime={ev.schedule_change.at} className="text-sm font-medium">
+            {formatDateTime(ev.schedule_change.at, locale)}
+          </time>
+        </aside>
+      )}
+
       <div className="invite-grid mt-6 grid gap-5 lg:mt-8 lg:grid-cols-2 lg:gap-7">
         <section className="card-pop bg-violet" aria-labelledby="rsvp-h">
           <h2 id="rsvp-h" className="h-display">
@@ -364,6 +382,14 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
             placeholder={t("name")}
             className="field mt-1.5"
           />
+          {question && (
+            <div className="mt-3">
+              <label htmlFor="guest-answer" className="block font-bold">{question}</label>
+              <input id="guest-answer" value={answerValue} maxLength={280}
+                placeholder={t("optionalAnswer")} className="field mt-1.5"
+                onChange={event => setQuestionAnswer({ question, value: event.target.value })} />
+            </div>
+          )}
           <div className="mt-4 grid gap-2.5 min-[420px]:grid-cols-3">
             {(
               [
@@ -617,6 +643,16 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
             </div>
           </section>
         ) : null}
+
+        {ev.agenda && (
+          <section className="card bg-violet">
+            <h2 className="h-display">{t("eventAgenda")}</h2>
+            <ul className="mt-3 space-y-2">
+              {ev.agenda.split("\n").filter(line => line.trim()).map((line, index) => <li key={index}>{line}</li>)}
+            </ul>
+          </section>
+        )}
+        {!demo && ev.album_open && <EventAlbum slug={ev.slug} canUpload={Boolean(ev.my_rsvp)} />}
 
         {ev.items.length > 0 && (
           <section className="card bg-mint" aria-labelledby="bring-h">

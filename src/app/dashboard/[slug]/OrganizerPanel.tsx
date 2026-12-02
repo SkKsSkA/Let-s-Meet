@@ -13,16 +13,21 @@ import { formatPhone, normalizeKaspiLink, normalizePhone } from "@/lib/pay";
 import { loadBrowserSupabase } from "@/lib/supabase/client-lazy";
 import type { BringItemRow, ContributionRow, EventRow, RsvpRow, RsvpStatus } from "@/lib/types";
 
+import { EventAlbum } from "@/components/EventAlbum";
+import { EventTeam, type TeamInvite } from "./EventTeam";
+
 const STATUS_BG: Record<RsvpStatus, string> = { yes: "bg-sun", maybe: "bg-violet", no: "bg-pink" };
 
 export function OrganizerPanel({
   event,
+  invites,
   rsvps,
   contributions: initialContrib,
   items: initialItems,
   siteUrl,
 }: {
   event: EventRow;
+  invites: TeamInvite[];
   rsvps: RsvpRow[];
   contributions: ContributionRow[];
   items: BringItemRow[];
@@ -30,6 +35,9 @@ export function OrganizerPanel({
 }) {
   const { t, locale } = useLocale();
   const STATUS_LABEL: Record<RsvpStatus, string> = { yes: t("statusYes"), maybe: t("statusMaybe"), no: t("statusNo") };
+  const [albumOpen, setAlbumOpen] = useState(event.album_open);
+  const [albumBusy, setAlbumBusy] = useState(false);
+  const [albumError, setAlbumError] = useState(false);
   const [origin, setOrigin] = useState(siteUrl);
   const [copied, setCopied] = useState(false);
   const [filter, setFilter] = useState<"all" | RsvpStatus>("all");
@@ -55,6 +63,24 @@ export function OrganizerPanel({
   const pending = contrib.filter((c) => !c.confirmed);
   const confirmedList = contrib.filter((c) => c.confirmed);
   const pct = event.goal_amount ? Math.min(100, Math.round((raised / event.goal_amount) * 100)) : 0;
+
+  async function toggleAlbum() {
+    if (albumBusy) return;
+    setAlbumError(false);
+    setAlbumBusy(true);
+    try {
+      const db = await loadBrowserSupabase();
+      if (!db) throw new Error("Unavailable");
+      const { data, error } = await db.from("events").update({ album_open: !albumOpen })
+        .eq("id", event.id).select("album_open").maybeSingle();
+      if (error || !data) throw error ?? new Error("Unavailable");
+      setAlbumOpen(data.album_open);
+    } catch {
+      setAlbumError(true);
+    } finally {
+      setAlbumBusy(false);
+    }
+  }
 
   async function copy() {
     try {
@@ -206,6 +232,12 @@ export function OrganizerPanel({
           <Link href={`/e/${event.slug}`} className="btn-dark">
             {t("openAsGuest")}
           </Link>
+          <Link href={`/new?edit=${event.slug}`} className="btn-sun">
+            {t("editEvent")}
+          </Link>
+          <Link href={`/new?duplicate=${event.slug}`} className="btn-sun">
+            {t("duplicateEvent")}
+          </Link>
           <button onClick={shareReminder} className="btn-dark">
             {t("shareReminder")}
           </button>
@@ -232,6 +264,7 @@ export function OrganizerPanel({
             ))}
           </div>
         </div>
+        {event.guest_question && <p className="mt-3 font-semibold">{event.guest_question}</p>}
         {shown.length === 0 ? (
           <p className="mt-4 font-medium">
             {rsvps.length === 0 ? t("noReplies") : t("emptyGroup")}
@@ -240,7 +273,11 @@ export function OrganizerPanel({
           <ul className="mt-3">
             {shown.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 border-t-2 border-ink/15 py-2.5 first:border-t-0">
-                <span className="font-semibold">{r.guest_name}</span>
+                <div className="min-w-0">
+                  <span className="font-semibold">{r.guest_name}</span>
+                  {event.guest_question && r.answered_question === event.guest_question && r.guest_answer &&
+                    <p className="break-words text-sm">{r.guest_answer}</p>}
+                </div>
                 <span className={`rounded-full border-2 border-ink px-3 py-1 text-[13px] font-bold ${STATUS_BG[r.status]}`}>
                   {STATUS_LABEL[r.status]}
                 </span>
@@ -252,6 +289,19 @@ export function OrganizerPanel({
           {t("reminderHint")}
         </p>
       </section>
+
+      <EventTeam eventId={event.id} initial={invites} />
+      <section className="card mt-5 space-y-3 bg-sky">
+        <h2 className="h-display text-base">{t("eventAlbum")}</h2>
+        <p>{t("albumOrganizerHint")}</p>
+        <button type="button" className="btn-sun" disabled={albumBusy} onClick={() => void toggleAlbum()}>
+          {t(albumOpen ? "albumClose" : "albumOpen")}
+        </button>
+        {albumError && <p role="alert">{t("albumFailed")}</p>}
+      </section>
+      {albumOpen && Date.parse(event.starts_at) <= Date.now() && (
+        <div className="mt-5"><EventAlbum slug={event.slug} manage /></div>
+      )}
 
       {event.goal_amount ? (
         <section className="card bg-sun mt-5" aria-labelledby="money-h">
