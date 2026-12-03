@@ -439,7 +439,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
               <p className="mt-3 font-semibold">{ev.location_name}</p>
               {ev.address && <p>{ev.address}</p>}
               <a
-                href={mapLink(ev.location_name, ev.address)}
+                href={mapLink(ev.location_name, ev.address, ev.lat, ev.lng)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-dark mt-4 w-full"

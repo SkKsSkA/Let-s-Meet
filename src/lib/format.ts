@@ -138,10 +138,16 @@ export function makeSlug(title: string): string {
   return `${base || "meet"}-${rand}`;
 }
 
-/** Ссылка на поиск места в 2GIS (без ключей API). */
-export function mapLink(location: string, address: string): string {
-  const q = encodeURIComponent([location, address].filter(Boolean).join(", "));
-  return `https://2gis.kz/search/${q}`;
+/**
+ * Ссылка «Открыть на карте» в OpenStreetMap (без ключей API).
+ * Есть координаты (место выбрали из поиска) — сразу метка на месте.
+ * Нет — /api/map сам найдёт точку по адресу и названию и откроет карту с меткой.
+ */
+export function mapLink(location: string, address: string, lat?: number | null, lng?: number | null): string {
+  if (lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)) {
+    return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`;
+  }
+  return `/api/map?${new URLSearchParams({ name: location.trim(), address: address.trim() })}`;
 }
 
 export function siteUrl(): string {
