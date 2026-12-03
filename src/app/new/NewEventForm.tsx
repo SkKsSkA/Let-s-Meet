@@ -61,7 +61,7 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<MessageKey | "">("");
 
-  function applyDraft(draft: AgentDraft, requestId?: string) {
+  function applyDraft(draft: AgentDraft, requestId?: string, quiet = false) {
     setAgentRequestId(requestId);
     setKind(draft.kind);
     setTitle(draft.title);
@@ -79,7 +79,7 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
       setGoalAmount(String(amount));
       if (draft.fund.title) setGoalTitle(draft.fund.title);
     }
-    titleInput.current?.focus();
+    if (!quiet) titleInput.current?.focus();
   }
 
   async function save(e: React.FormEvent) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import { eventStartIso, fundAmount, fundTarget, type AgentDraft, type AgentFallbackReason } from "@/lib/event-agent";
 import { formatDate, formatKind, formatMoney, formatTime } from "@/lib/format";
@@ -28,7 +28,7 @@ function nextStep(draft: AgentDraft, venueSkipped: boolean): Step {
   return "review";
 }
 
-export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId?: string) => void }) {
+export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId?: string, quiet?: boolean) => void }) {
   const { locale, t } = useLocale();
   const [step, setStep] = useState<Step>("request");
   const [draft, setDraft] = useState<AgentDraft | null>(null);
@@ -41,6 +41,13 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
   const [fallbackReason, setFallbackReason] = useState<AgentFallbackReason>();
   const [notice, setNotice] = useState<MessageKey | "">("");
   const [ml, setMl] = useState<MlInsight>();
+
+  // План сразу переносится в форму ниже и обновляется при каждом выборе (площадка, вариант, дата),
+  // чтобы ничего не пришлось вписывать заново, даже если не нажать «Заполнить форму».
+  useEffect(() => {
+    if (draft) onApply(draft, requestId, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, requestId]);
 
   const perGuest = draft?.fund?.perGuest;
   const askGuestCount = Boolean(perGuest && !draft?.fund?.guestCount);
