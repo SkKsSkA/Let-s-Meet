@@ -5,3 +5,6 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 qazlingua-report.md
+
+ml/data/requests_train.jsonl
+ml/__pycache__/

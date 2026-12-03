@@ -1,0 +1,194 @@
+{
+  "lang": {
+    "features": 5253,
+    "model_kb": 190,
+    "test_accuracy": 1.0,
+    "manual_accuracy": 1.0,
+    "test_accuracy_stripped_kk": 1.0
+  },
+  "diacritics": {
+    "train_words": 103315,
+    "letters": [
+      "а",
+      "г",
+      "и",
+      "к",
+      "н",
+      "о",
+      "у"
+    ],
+    "model_kb": 194,
+    "word_accuracy": 0.9333,
+    "ambiguous_letter_accuracy": 0.9725,
+    "baseline_no_change_word_accuracy": 0.4821,
+    "baseline_dictionary_word_accuracy": 0.907,
+    "test_words": 6271,
+    "manual_word_accuracy": 0.98,
+    "manual_words": 100
+  },
+  "kind": {
+    "features": 10874,
+    "model_kb": 698,
+    "test_accuracy": 0.998,
+    "manual_accuracy": 1.0,
+    "manual_errors": []
+  },
+  "tagger": {
+    "train_sentences": 9000,
+    "features": 9080,
+    "model_kb": 637,
+    "seconds": 11.7,
+    "test": {
+      "TITLE": {
+        "precision": 0.898,
+        "recall": 0.947,
+        "f1": 0.922,
+        "support": 1500
+      },
+      "DATE": {
+        "precision": 0.78,
+        "recall": 0.807,
+        "f1": 0.793,
+        "support": 1360
+      },
+      "TIME": {
+        "precision": 0.838,
+        "recall": 0.726,
+        "f1": 0.778,
+        "support": 1284
+      },
+      "PLACE": {
+        "precision": 0.704,
+        "recall": 0.654,
+        "f1": 0.678,
+        "support": 1226
+      },
+      "GUESTS": {
+        "precision": 0.966,
+        "recall": 0.999,
+        "f1": 0.982,
+        "support": 677
+      },
+      "BUDGET": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 591
+      },
+      "DRESS": {
+        "precision": 0.999,
+        "recall": 0.999,
+        "f1": 0.999,
+        "support": 820
+      },
+      "ALL": {
+        "precision": 0.862,
+        "recall": 0.85,
+        "f1": 0.856,
+        "support": 7458
+      }
+    },
+    "manual": {
+      "TITLE": {
+        "precision": 0.897,
+        "recall": 0.875,
+        "f1": 0.886,
+        "support": 40
+      },
+      "DATE": {
+        "precision": 0.921,
+        "recall": 0.875,
+        "f1": 0.897,
+        "support": 40
+      },
+      "TIME": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      },
+      "PLACE": {
+        "precision": 0.889,
+        "recall": 0.914,
+        "f1": 0.901,
+        "support": 35
+      },
+      "GUESTS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "BUDGET": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "DRESS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 12
+      },
+      "ALL": {
+        "precision": 0.94,
+        "recall": 0.93,
+        "f1": 0.935,
+        "support": 185
+      }
+    },
+    "calibration": [
+      {
+        "bin": "0.0-0.1",
+        "n": 0,
+        "accuracy": null
+      },
+      {
+        "bin": "0.1-0.2",
+        "n": 2,
+        "accuracy": 0.0
+      },
+      {
+        "bin": "0.2-0.3",
+        "n": 22,
+        "accuracy": 0.0
+      },
+      {
+        "bin": "0.3-0.4",
+        "n": 82,
+        "accuracy": 0.341
+      },
+      {
+        "bin": "0.4-0.5",
+        "n": 192,
+        "accuracy": 0.615
+      },
+      {
+        "bin": "0.5-0.6",
+        "n": 278,
+        "accuracy": 0.572
+      },
+      {
+        "bin": "0.6-0.7",
+        "n": 255,
+        "accuracy": 0.62
+      },
+      {
+        "bin": "0.7-0.8",
+        "n": 423,
+        "accuracy": 0.712
+      },
+      {
+        "bin": "0.8-0.9",
+        "n": 571,
+        "accuracy": 0.862
+      },
+      {
+        "bin": "0.9-1.0",
+        "n": 10620,
+        "accuracy": 0.955
+      }
+    ]
+  }
+}
