@@ -29,5 +29,6 @@ ANALYTICS_OWNER_ID=
 # Optional: same random key on the web server and in GitHub Actions secrets
 CRON_SECRET=
 
-# Optional: server-only key for in-app 2GIS Places API search
-DGIS_PLACES_API_KEY=
+# Venue search uses OpenStreetMap Nominatim and needs no API key.
+# Optional: contact e-mail sent to Nominatim in the User-Agent, as its usage policy asks
+OSM_CONTACT_EMAIL=
