@@ -15,17 +15,17 @@ import { understand, type Slot } from "./nlu";
 import { budgetScope, normalizeDate, normalizeTime, placeName, spanNumber, type Clock } from "./normalize";
 import { plan, venueOf, type Plan } from "./planner";
 
-/** Запросы к справочнику 2ГИС: он ищет по-русски. */
+/** Запросы к OpenStreetMap (Nominatim): простые категории мест по-русски. */
 const VENUE_QUERY: Record<Venue, string> = {
-  cafe: "кафе", // qazlingua-ignore: запрос к 2ГИС
-  restaurant: "ресторан", // qazlingua-ignore: запрос к 2ГИС
-  bar: "бар", // qazlingua-ignore: запрос к 2ГИС
-  loft: "аренда лофта", // qazlingua-ignore: запрос к 2ГИС
-  anticafe: "антикафе", // qazlingua-ignore: запрос к 2ГИС
-  library: "библиотека", // qazlingua-ignore: запрос к 2ГИС
-  park: "парк", // qazlingua-ignore: запрос к 2ГИС
-  nature: "зона отдыха", // qazlingua-ignore: запрос к 2ГИС
-  coworking: "коворкинг", // qazlingua-ignore: запрос к 2ГИС
+  cafe: "кафе", // qazlingua-ignore: запрос к OpenStreetMap
+  restaurant: "ресторан", // qazlingua-ignore: запрос к OpenStreetMap
+  bar: "бар", // qazlingua-ignore: запрос к OpenStreetMap
+  loft: "бар", // qazlingua-ignore: запрос к OpenStreetMap
+  anticafe: "антикафе", // qazlingua-ignore: запрос к OpenStreetMap
+  library: "библиотека", // qazlingua-ignore: запрос к OpenStreetMap
+  park: "парк", // qazlingua-ignore: запрос к OpenStreetMap
+  nature: "место для пикника", // qazlingua-ignore: запрос к OpenStreetMap
+  coworking: "коворкинг", // qazlingua-ignore: запрос к OpenStreetMap
   home: "",
 };
 

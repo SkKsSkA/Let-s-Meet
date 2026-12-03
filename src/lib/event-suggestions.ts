@@ -17,7 +17,7 @@ interface EventProfile {
 // Editable planning allowances in tenge, before a venue or supplier is chosen.
 const profiles: Record<(typeof KINDS)[number], EventProfile> = {
   "Тимбилдинг": {
-    search: "коворкинг", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "коворкинг", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 5000,
     ideas: {
       ru: { venue: "Зал коворкинга с передвижными столами для командных заданий", dress: "Свободная одежда и удобная обувь", bring: ["Карточки с заданиями", "Маркеры и стикеры", "Вода и перекус"] },
@@ -26,7 +26,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "День рождения": {
-    search: "кафе с банкетным залом", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "ресторан", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 6000,
     ideas: {
       ru: { venue: "Отдельный зал кафе с местом для торта", dress: "Нарядная повседневная одежда", bring: ["Торт и свечи", "Открытка", "Украшения"] },
@@ -35,7 +35,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "Выезд на природу": {
-    search: "зона для пикника", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "место для пикника", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 3000,
     ideas: {
       ru: { venue: "Площадка для пикника с навесом и столами", dress: "Одежда по погоде и закрытая обувь", bring: ["Пледы", "Питьевая вода", "Пакеты для мусора"] },
@@ -44,7 +44,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "Настольные игры": {
-    search: "клуб настольных игр", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "антикафе", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 2500,
     ideas: {
       ru: { venue: "Антикафе с большим столом и хорошим освещением", dress: "Удобная повседневная одежда", bring: ["Настольные игры", "Блокнот для очков", "Перекус"] },
@@ -53,7 +53,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "Книжный клуб": {
-    search: "библиотека", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "библиотека", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 2000,
     ideas: {
       ru: { venue: "Тихая комната в библиотеке с местами для обсуждения", dress: "Повседневная одежда", bring: ["Книга", "Закладки", "Вопросы для обсуждения"] },
@@ -62,7 +62,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "Пробежка": {
-    search: "парк", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "парк", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 1000,
     ideas: {
       ru: { venue: "Вход в парк с круговой беговой дорожкой", dress: "Спортивная одежда и беговые кроссовки", bring: ["Бутылки с водой", "Полотенца"] },
@@ -71,7 +71,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "Вечеринка": {
-    search: "аренда лофта", // qazlingua-ignore: запрос к 2ГИС, справочник ищет по-русски
+    search: "бар", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
     perGuest: 4000,
     ideas: {
       ru: { venue: "Лофт с местами для общения и общим столом", dress: "Свободный стиль", bring: ["Колонка и плейлист", "Напитки", "Закуски"] },
