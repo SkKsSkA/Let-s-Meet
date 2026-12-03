@@ -1,0 +1,31 @@
+name: ML-агент — тесты
+
+on:
+  pull_request:
+    paths: ["src/lib/ml/**", "src/app/api/ai/draft/**", "scripts/ml*.mjs", "ml/**"]
+  push:
+    branches: [main]
+    paths: ["src/lib/ml/**", "src/app/api/ai/draft/**", "scripts/ml*.mjs", "ml/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Тесты ML (совпадение с Python, даты, планировщик, полный путь)
+        run: npm run test:ml
+      - name: Сравнение «правила против ML»
+        run: npm run ml:eval
+      - name: Отчёт в сводку запуска
+        if: always()
+        run: test -f ml/reports/end_to_end.md && cat ml/reports/end_to_end.md >> "$GITHUB_STEP_SUMMARY" || true

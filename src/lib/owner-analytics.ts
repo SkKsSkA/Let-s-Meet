@@ -58,7 +58,7 @@ export async function getOwnerAnalytics(user: User, lastMonth: boolean) {
     }
     if (!data.length) break;
     for (const request of data) {
-      if (request.source === "ai") generatedRequests.add(request.id);
+      if (request.source === "ai" || request.source === "ml") generatedRequests.add(request.id);
       if (lastMonth && Date.parse(request.created_at) < since.getTime()) continue;
       requests += 1;
       if (request.source === "fallback") fallbackRequests += 1;

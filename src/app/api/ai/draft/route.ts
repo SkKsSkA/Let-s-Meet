@@ -6,6 +6,7 @@ import { eventStartIso, fundAmount, type AgentDraft, type AgentFallbackReason } 
 import { APP_TZ, formatKind, KINDS } from "@/lib/format";
 import { LOCALES, translate, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
+import { mlDraft } from "@/lib/ml/engine";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { getServerSupabase, supabaseConfigured } from "@/lib/supabase/server";
 
@@ -321,8 +322,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "bad_prompt" }, { status: 400 });
   }
 
-  const key = process.env.GEMINI_API_KEY?.trim();
   const locale = getLocale();
+
+  // Основной путь: собственная ML-модель (src/lib/ml). Gemini — только если AGENT_ENGINE=gemini.
+  if ((process.env.AGENT_ENGINE?.trim() || "ml") === "ml") {
+    const now = nowLocal();
+    const { draft, insight } = mlDraft(prompt, locale, { date: now.date, dow: now.dow, year: Number(now.date.slice(0, 4)) });
+    if (!agent) {
+      const { date_hint, address, fund, estimatePerGuest, venueSearch, agenda, ...simple } = draft;
+      return NextResponse.json({ draft: simple, source: "ml" });
+    }
+    const admin = organizerId ? getAdminSupabase() : null;
+    const request = admin ? await admin.from("agent_requests")
+      .insert({ organizer_id: organizerId, kind: draft.kind, source: "ml" })
+      .select("id").abortSignal(AbortSignal.timeout(2500)).single() : null;
+    if (request?.error) console.warn("Agent analytics write failed", request.error.code);
+    return NextResponse.json({ draft, source: "ml", ml: insight, requestId: request?.data?.id });
+  }
+
+  const key = process.env.GEMINI_API_KEY?.trim();
   const result: GeminiResult = key ? await aiDraft(prompt, key, locale, agent) : { reason: "notConfigured" };
   const viaAi = "draft" in result ? result.draft : null;
   const parsed = viaAi ?? fallbackDraft(prompt, locale, agent);

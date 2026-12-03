@@ -96,7 +96,7 @@ export async function buildWeeklyReport(db: NonNullable<ReturnType<typeof getAdm
     const weekday = new Date(localDate.format(new Date(row.starts_at)) + "T00:00:00Z").getUTCDay();
     return weekdays[(weekday + 6) % 7];
   }));
-  const aiResponses = agent?.filter(row => row.source === "ai").length ?? 0;
+  const aiResponses = agent?.filter(row => row.source === "ai" || row.source === "ml").length ?? 0;
 
   return {
     title: `Отчёт Let's meet! · ${period}`,

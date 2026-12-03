@@ -13,7 +13,8 @@
     "src/lib/qazlingua/": "сам инструмент: названия правил на трёх языках",
     "src/app/api/ai/draft/route.ts": "системная инструкция для Gemini, пользователь её не видит",
     "src/lib/weekly-report.ts": "письмо владельцу сайта, только на русском",
-    "src/lib/venue-forecast.ts": "регулярные выражения для распознавания площадок на трёх языках"
+    "src/lib/venue-forecast.ts": "регулярные выражения для распознавания площадок на трёх языках",
+    "src/lib/ml/": "ML: буквы и словари для признаков и разбора фраз, не текст интерфейса"
   },
   "allowStrings": [
     "Let's meet!",
@@ -35,7 +36,8 @@
   ],
   "allowSame": [
     "cardMethod",
-    "recipientExample"
+    "recipientExample",
+    "mlFieldBudget"
   ],
   "glossaryExceptions": {
     "drafting": [

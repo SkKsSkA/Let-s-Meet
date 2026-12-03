@@ -6,6 +6,8 @@ import { eventStartIso, fundAmount, fundTarget, type AgentDraft, type AgentFallb
 import { formatDate, formatKind, formatMoney, formatTime } from "@/lib/format";
 import type { VenueForecast } from "@/lib/venue-forecast";
 import type { MessageKey } from "@/lib/i18n";
+import type { MlInsight } from "@/lib/ml/engine";
+import { SLOT_LABEL, VENUE_LABEL } from "@/lib/ml/labels";
 
 import { VenuePicker } from "./VenuePicker";
 
@@ -38,6 +40,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
   const [requestId, setRequestId] = useState<string>();
   const [fallbackReason, setFallbackReason] = useState<AgentFallbackReason>();
   const [notice, setNotice] = useState<MessageKey | "">("");
+  const [ml, setMl] = useState<MlInsight>();
 
   const perGuest = draft?.fund?.perGuest;
   const askGuestCount = Boolean(perGuest && !draft?.fund?.guestCount);
@@ -60,6 +63,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
     setFallbackReason(undefined);
     setRequestId(undefined);
     setForecast(undefined);
+    setMl(undefined);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -79,9 +83,10 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
           setNotice(response.status === 401 ? "agentSignIn" : response.status === 400 ? "draftLength" : "draftFailed");
           return;
         }
-        const result = (await response.json()) as { draft: AgentDraft; source: "ai" | "fallback"; requestId?: string; forecast?: VenueForecast; fallbackReason?: AgentFallbackReason };
+        const result = (await response.json()) as { draft: AgentDraft; source: "ai" | "fallback" | "ml"; requestId?: string; forecast?: VenueForecast; fallbackReason?: AgentFallbackReason; ml?: MlInsight };
         setRequestId(result.requestId);
         setForecast(result.forecast);
+        setMl(result.ml);
         setFallbackReason(result.source === "fallback" ? result.fallbackReason ?? "unavailable" : undefined);
         move(result.draft);
       } catch {
@@ -131,7 +136,12 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
       )}
       {draft && step !== "applied" && (
         <section className="space-y-3 rounded-2xl border-2 border-ink bg-white/75 p-4" aria-label={t("agentPlan")}>
-          <p role="status" className="font-bold">{t(fallbackReason ? "draftFallback" : "draftGemini")}</p>
+          <p role="status" className="font-bold">{t(ml ? "draftMl" : fallbackReason ? "draftFallback" : "draftGemini")}</p>
+          {ml?.restoredText && <p className="text-sm">{t("mlRestored", { text: ml.restoredText })}</p>}
+          {ml && <p className="text-sm">{t("mlKind", { kind: formatKind(ml.kind.value, locale), p: Math.round(ml.kind.confidence * 100) })}</p>}
+          {ml && ml.unsure.length > 0 && (
+            <p role="alert" className="text-sm font-semibold">{t("mlUnsure", { fields: ml.unsure.map(slot => t(SLOT_LABEL[slot])).join(", ") })}</p>
+          )}
           {fallbackReason && <p className="text-sm">{t(fallbackMessages[fallbackReason])}</p>}
           <p className="text-sm font-semibold">{formatKind(draft.kind, locale)}</p>
           <h3 className="h-display text-xl">{draft.title}</h3>
@@ -162,6 +172,48 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
                 else setDraft(selected);
               }}
             />
+          )}
+          {ml && (
+            <aside className="space-y-2 rounded-xl border-2 border-ink bg-mint/40 p-3" aria-label={t("mlPlanTitle")}>
+              <h4 className="font-bold">{t("mlPlanTitle")}</h4>
+              {when && <p className="font-semibold">{formatDate(when, locale)} · {formatTime(when, locale)} · {t(VENUE_LABEL[ml.plan.best.venue])}</p>}
+              <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden="true">
+                <div className="h-full bg-mint" style={{ width: `${Math.round(ml.plan.best.rate * 100)}%` }} />
+              </div>
+              <p>{ml.plan.guestsKnown
+                ? t("mlExpected", { rate: Math.round(ml.plan.best.rate * 100), count: Math.round(ml.plan.best.expected), guests: ml.plan.guests })
+                : t("mlExpectedRate", { rate: Math.round(ml.plan.best.rate * 100), guests: ml.plan.guests })}</p>
+              {ml.plan.alternatives.length > 0 && (
+                <>
+                  <h5 className="text-sm font-bold">{t("mlAlternatives")}</h5>
+                  <ul className="space-y-1">
+                    {ml.plan.alternatives.map((alt, i) => {
+                      const altWhen = eventStartIso(ml.patches[i].starts_at ?? "");
+                      return (
+                        <li key={alt.change} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                          <span>{altWhen ? `${formatDate(altWhen, locale)} · ${formatTime(altWhen, locale)}` : ""} · {t(VENUE_LABEL[alt.venue])} — {Math.round(alt.rate * 100)}%</span>
+                          <button type="button" className="chip bg-white" onClick={() => {
+                            if (!draft) return;
+                            const chosen = { ...draft, ...ml.patches[i], address: "" };
+                            const best = ml.plan.best;
+                            const bestPatch = { starts_at: draft.starts_at, date_hint: draft.date_hint, location_name: draft.location_name, venueSearch: draft.venueSearch };
+                            setMl({
+                              ...ml,
+                              plan: { ...ml.plan, best: alt, alternatives: ml.plan.alternatives.map((a, j) => (j === i ? { ...best, change: a.change } : a)) },
+                              patches: ml.patches.map((patch, j) => (j === i ? bestPatch : patch)),
+                            });
+                            setDraft(chosen);
+                            if (step === "review" || step === "where") setStep(nextStep(chosen, false));
+                          }}>{t("mlChoose")}</button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+              <p className="text-xs">{t("mlFixed")}</p>
+              <p className="text-xs">{t("mlTrainedOn", { count: ml.plan.trainedOn.events })}</p>
+            </aside>
           )}
           {forecast && (
             <aside className="rounded-xl border border-ink/25 bg-white p-3">

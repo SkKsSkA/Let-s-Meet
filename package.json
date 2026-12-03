@@ -12,7 +12,10 @@
     "i18n:check": "node scripts/qazlingua.mjs",
     "i18n:report": "node scripts/qazlingua.mjs --no-fail --snapshot --md qazlingua-report.md",
     "i18n:apply": "node scripts/qazlingua.mjs apply",
-    "test:i18n": "node --test scripts/qazlingua.test.mjs"
+    "test:i18n": "node --test scripts/qazlingua.test.mjs",
+    "test:ml": "node --test scripts/ml.test.mjs",
+    "ml:eval": "node scripts/ml-eval.mjs --md ml/reports/end_to_end.md",
+    "ml:train": "cd ml && python3 generate_requests.py && python3 build_manual.py && python3 train_nlu.py && python3 generate_history.py && python3 train_planner.py && python3 dump_predictions.py && python3 plots.py"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
