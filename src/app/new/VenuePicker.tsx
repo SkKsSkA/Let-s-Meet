@@ -7,7 +7,7 @@ import { VENUE_QUERY_LIMIT, type VenuePlace } from "@/lib/places";
 type Results =
   | { state: "loading" }
   | { state: "ready"; places: VenuePlace[] }
-  | { state: "notConfigured" | "rateLimited" | "unavailable" };
+  | { state: "rateLimited" | "unavailable" };
 
 export function VenuePicker({
   initialQuery, selectedName, selectedAddress, onSelect,
@@ -38,8 +38,7 @@ export function VenuePicker({
         const response = await fetch(`/api/venues?${params}`, { signal: controller.signal });
         if (!response.ok) {
           if (!controller.signal.aborted) {
-            setResults({ state: response.status === 503 ? "notConfigured"
-              : response.status === 429 ? "rateLimited" : "unavailable" });
+            setResults({ state: response.status === 429 ? "rateLimited" : "unavailable" });
           }
           return;
         }
@@ -55,7 +54,6 @@ export function VenuePicker({
 
   const notice = results.state === "ready" ? (results.places.length ? null : "agentVenueEmpty")
     : results.state === "loading" ? "agentVenueLoading"
-    : results.state === "notConfigured" ? "agentVenueNotConfigured"
     : results.state === "rateLimited" ? "agentVenueRateLimited" : "agentVenueUnavailable";
 
   return (
@@ -103,6 +101,13 @@ export function VenuePicker({
             );
           })}
         </ul>
+      )}
+      {results.state === "ready" && (
+        <p className="text-xs">
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
+            {t("osmAttribution")}
+          </a>
+        </p>
       )}
     </section>
   );
