@@ -62,6 +62,8 @@ export interface EventRow {
   starts_at: string;
   location_name: string;
   address: string;
+  lat: number | null;
+  lng: number | null;
   dress_code: string[];
   visibility: Visibility;
   cover_color: CoverColor;

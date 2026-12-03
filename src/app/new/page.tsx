@@ -40,7 +40,7 @@ export default async function NewEventPage({ searchParams }: { searchParams: { d
   let eventEdit: EventEdit | undefined;
   if (source) {
     const { data: event } = await sb.from("events")
-      .select("id,slug,starts_at,kind,title,description,agenda,guest_question,location_name,address,dress_code,visibility,cover_color")
+      .select("id,slug,starts_at,kind,title,description,agenda,guest_question,location_name,address,lat,lng,dress_code,visibility,cover_color")
       .eq("slug", source).eq("host_id", user.id).maybeSingle().throwOnError();
     if (!event) notFound();
     const { id, slug, starts_at, ...details } = event;

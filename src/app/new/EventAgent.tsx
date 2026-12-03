@@ -104,7 +104,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
       if (!eventStartIso(starts_at)) return setNotice("needDate");
       move({ ...draft, starts_at });
     } else if (step === "where") {
-      if (place.trim()) move({ ...draft, location_name: place.trim() });
+      if (place.trim()) move({ ...draft, location_name: place.trim(), lat: null, lng: null });
     } else if (step === "fund" && draft.fund) {
       const value = Number(total.replace(/\s/g, ""));
       const amount = fundAmount(askGuestCount ? value * (perGuest ?? 0) : value);
@@ -167,7 +167,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
               selectedName={draft.location_name}
               selectedAddress={draft.address}
               onSelect={place => {
-                const selected = { ...draft, location_name: place.name, address: place.address };
+                const selected = { ...draft, location_name: place.name, address: place.address, lat: place.lat ?? null, lng: place.lng ?? null };
                 if (step === "where") move(selected);
                 else setDraft(selected);
               }}
@@ -194,7 +194,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
                           <span>{altWhen ? `${formatDate(altWhen, locale)} · ${formatTime(altWhen, locale)}` : ""} · {t(VENUE_LABEL[alt.venue])} — {Math.round(alt.rate * 100)}%</span>
                           <button type="button" className="chip bg-white" onClick={() => {
                             if (!draft) return;
-                            const chosen = { ...draft, ...ml.patches[i], address: "" };
+                            const chosen = { ...draft, ...ml.patches[i], address: "", lat: null, lng: null };
                             const best = ml.plan.best;
                             const bestPatch = { starts_at: draft.starts_at, date_hint: draft.date_hint, location_name: draft.location_name, venueSearch: draft.venueSearch };
                             setMl({

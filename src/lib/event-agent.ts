@@ -6,6 +6,9 @@ export const MAX_FUND_TARGET = 10_000_000;
 export type AgentFallbackReason = "notConfigured" | "keyRejected" | "quota" | "timeout" | "unavailable";
 
 export type AgentDraft = AiDraft & {
+  /** Координаты выбранного в OpenStreetMap места; null — место вписано вручную. */
+  lat?: number | null;
+  lng?: number | null;
   venueSearch?: string;
   agenda?: string;
   estimatePerGuest?: number;

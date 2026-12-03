@@ -17,7 +17,7 @@ import { EventAgent } from "./EventAgent";
 
 type EventDetails = Pick<EventRow,
   "kind" | "title" | "description" | "agenda" | "guest_question" | "location_name" | "address" | "dress_code" | "visibility" | "cover_color"
->;
+> & Partial<Pick<EventRow, "lat" | "lng">>;
 export type EventCopy = EventDetails & { bring: string[] };
 export type EventEdit = EventDetails & Pick<EventRow, "id" | "slug" | "starts_at">;
 
@@ -41,6 +41,9 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
   const [startsAt, setStartsAt] = useState(initialTime);
   const [place, setPlace] = useState(initial?.location_name ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
+  // Точка на карте из OpenStreetMap. Если место или адрес меняют вручную, точка сбрасывается.
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+    initial?.lat != null && initial?.lng != null ? { lat: initial.lat, lng: initial.lng } : null);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [agenda, setAgenda] = useState(initial?.agenda ?? "");
   const [question, setQuestion] = useState(initial?.guest_question ?? "");
@@ -67,6 +70,7 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
     if (draft.starts_at) setStartsAt(draft.starts_at);
     if (draft.location_name) setPlace(draft.location_name);
     if (draft.address) setAddress(draft.address);
+    setCoords(draft.lat != null && draft.lng != null ? { lat: draft.lat, lng: draft.lng } : null);
     if (draft.dress_code.length) setDress(draft.dress_code.join(", "));
     if (draft.bring.length) setBring(draft.bring.join("\n"));
     const amount = fundTarget(draft.fund);
@@ -94,6 +98,8 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
       starts_at: startsAtIso,
       location_name: place.trim(),
       address: address.trim(),
+      lat: coords?.lat ?? null,
+      lng: coords?.lng ?? null,
       dress_code: edit && dress === edit.dress_code.join(", ") ? edit.dress_code : dress
         .split(",")
         .map(s => s.trim())
@@ -223,13 +229,13 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
             <label htmlFor="place" className="block font-bold">
               {t("location")}
             </label>
-            <input id="place" value={place} onChange={(e) => setPlace(e.target.value)} maxLength={120} placeholder={t("sampleLocation")} className="field mt-1.5" />
+            <input id="place" value={place} onChange={(e) => { setPlace(e.target.value); setCoords(null); }} maxLength={120} placeholder={t("sampleLocation")} className="field mt-1.5" />
           </div>
           <div>
             <label htmlFor="address" className="block font-bold">
               {t("address")}
             </label>
-            <input id="address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={200} placeholder={t("addressExample")} className="field mt-1.5" />
+            <input id="address" value={address} onChange={(e) => { setAddress(e.target.value); setCoords(null); }} maxLength={200} placeholder={t("addressExample")} className="field mt-1.5" />
           </div>
           <div>
             <label htmlFor="desc" className="block font-bold">
