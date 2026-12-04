@@ -469,3 +469,97 @@
 .lm-toast--out { animation: lm-toast-out 0.5s ease-in both; }
 @keyframes lm-toast-in { from { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.6) rotate(-6deg); } }
 @keyframes lm-toast-out { to { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.9); } }
+
+/* Мини-карта места (приглашение, карточка плана): окно OpenStreetMap, его можно двигать и приближать */
+.venue-map {
+  position: relative;
+  margin-top: 1rem;
+  height: clamp(200px, 24vw, 260px);
+  overflow: hidden;
+  border: 2px solid #170e42;
+  border-radius: 1.25rem;
+  background: #e8e6f5;
+}
+.venue-map iframe { display: block; width: 100%; height: 100%; border: 0; }
+.venue-map__expand {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 2px solid #170e42;
+  border-radius: 999px;
+  background: #fff;
+  color: #170e42;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 #0e0830;
+}
+.venue-map__expand svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.venue-map__expand:hover { background: #c8f542; }
+
+/* Большая карта: окно поверх страницы, примерно в 2–3 раза больше маленькой */
+.venue-map-dialog {
+  position: fixed;
+  width: min(960px, calc(100vw - 2rem));
+  height: min(680px, calc(100vh - 3rem));
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #170e42;
+  border-radius: 1.5rem;
+  background: #e8e6f5;
+  box-shadow: 8px 8px 0 #0e0830;
+}
+.venue-map-dialog::backdrop { background: rgb(14 8 48 / 0.6); }
+.venue-map-dialog__close { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1000; box-shadow: 3px 3px 0 #0e0830; }
+.big-map { width: 100%; height: 100%; font-family: inherit; }
+
+/* Метка и подпись над ней (Leaflet) */
+.big-map-pin span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #170e42;
+  border-radius: 999px;
+  background: #ff6a3d;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.85);
+}
+.leaflet-tooltip.big-map-label {
+  width: max-content;
+  max-width: min(320px, 70vw);
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #170e42;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: #170e42;
+  font: inherit;
+  white-space: normal;
+  box-shadow: 3px 3px 0 #0e0830;
+}
+.leaflet-tooltip.big-map-label strong { display: block; font-size: 0.95rem; line-height: 1.25; }
+.leaflet-tooltip.big-map-label span { display: block; margin-top: 0.15rem; font-size: 0.8rem; line-height: 1.3; opacity: 0.8; }
+.leaflet-tooltip-top.big-map-label::before { border-top-color: #170e42; }
+
+/* Заглушка загрузки страницы (src/app/loading.tsx) */
+.skeleton {
+  border-radius: 1.25rem;
+  background: linear-gradient(100deg, #ffffff14 30%, #ffffff29 50%, #ffffff14 70%) 0 0 / 300% 100%;
+  animation: skeleton-shine 1.2s ease-in-out infinite;
+}
+@keyframes skeleton-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Свой тип встречи: поле в виде такой же «таблетки», как кнопки типов, на тёмном фоне */
+.chip-input {
+  min-width: 9rem;
+  max-width: 100%;
+  background: #170e42;
+  color: #fff;
+  outline: none;
+}
+.chip-input::placeholder { color: rgb(255 255 255 / 0.65); font-weight: 600; }
+.chip-input:focus-visible { box-shadow: 0 0 0 3px #fff; }
+.chip-input--filled { box-shadow: 0 0 0 3px #ff6a3d; }

@@ -6,6 +6,7 @@ import { useLocale } from "@/components/LocaleProvider";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { COVER_BG } from "@/lib/cover";
+import { VenueMap } from "@/components/VenueMap";
 import { daysLabel, formatDate, formatDateTime, formatDayMonth, formatFundTitle, formatKind, formatMoney, formatTime, mapLink } from "@/lib/format";
 import { celebrate } from "@/lib/celebrate-lazy";
 import { getGuestKey, getGuestName, saveGuestName } from "@/lib/guest";
@@ -438,6 +439,7 @@ export function InviteClient({ initial, demo }: { initial: EventPublic; demo: bo
             <>
               <p className="mt-3 font-semibold">{ev.location_name}</p>
               {ev.address && <p>{ev.address}</p>}
+              <VenueMap name={ev.location_name} address={ev.address} lat={ev.lat} lng={ev.lng} />
               <a
                 href={mapLink(ev.location_name, ev.address, ev.lat, ev.lng)}
                 target="_blank"
