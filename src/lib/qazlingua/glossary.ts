@@ -208,6 +208,13 @@ term("venues", "ресторан", "мейрамхана", "restaurant", enforce
 term("venues", "парк", "саябақ", "park", enforce(["парк$", "парке$", "парка$"], ["саябақ"]));
 term("venues", "набережная", "жағалау", "embankment", enforce(["набережн"], ["жағалау"]));
 term("venues", "антикафе", "антикафе", "anti-café", { loanword: true });
+term("venues", "боулинг", "боулинг", "bowling alley", { loanword: true });
+term("venues", "кинотеатр", "кинотеатр", "cinema", { loanword: true });
+term("venues", "театр", "театр", "theatre", { loanword: true });
+term("venues", "стадион", "стадион", "stadium", { loanword: true });
+term("venues", "бассейн", "бассейн", "swimming pool", { loanword: true });
+term("venues", "скалодром", "скалодром", "climbing gym", { loanword: true });
+term("venues", "вокзал", "вокзал", "train station", { loanword: true });
 term("venues", "пикник-зона", "пикник аймағы", "picnic area");
 term("venues", "спортивная площадка", "спорт алаңы", "sports ground");
 term("venues", "улица", "көшесі", "street", { note: "Порядок: «Абай көшесі, 10», не «ул. Абая»." });
