@@ -2,7 +2,6 @@ import { getLocale, serverMessages } from "@/lib/i18n/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SetupNotice } from "@/components/SetupNotice";
-import { SiteHeader } from "@/components/SiteHeader";
 import { COVER_BG } from "@/lib/cover";
 import { daysLabel, formatDate, formatKind, formatTime } from "@/lib/format";
 import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
@@ -21,7 +20,6 @@ export default async function DashboardPage() {
   if (!sb) {
     return (
       <>
-        <SiteHeader />
         <main className="mx-auto max-w-xl px-5">
           <SetupNotice />
         </main>
@@ -31,24 +29,20 @@ export default async function DashboardPage() {
   const auth = { user: await getCurrentUser() };
   if (!auth.user) redirect("/login?next=/dashboard");
 
+  // Встречи вместе с ответами гостей — одним запросом к базе (раньше было два подряд)
   const { data: events } = await sb
     .from("events")
-    .select("id, slug, kind, title, starts_at, location_name, cover_color")
+    .select("id, slug, kind, title, starts_at, location_name, cover_color, rsvps(status)")
     .eq("host_id", auth.user.id)
     .order("starts_at", { ascending: false });
-  const list = (events ?? []) as Pick<EventRow, "id" | "slug" | "kind" | "title" | "starts_at" | "location_name" | "cover_color">[];
+  type Row = Pick<EventRow, "id" | "slug" | "kind" | "title" | "starts_at" | "location_name" | "cover_color"> & { rsvps?: { status: string }[] | null };
+  const list = (events ?? []) as Row[];
 
   const counts: Record<string, number> = {};
-  if (list.length) {
-    const { data: rs } = await sb.from("rsvps").select("event_id, status").in("event_id", list.map((e) => e.id));
-    (rs ?? []).forEach((r: { event_id: string; status: string }) => {
-      if (r.status === "yes") counts[r.event_id] = (counts[r.event_id] ?? 0) + 1;
-    });
-  }
+  for (const e of list) counts[e.id] = (e.rsvps ?? []).filter((r) => r.status === "yes").length;
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto max-w-[90rem] px-4 pb-12 pt-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="h-display text-3xl">{t("myEvents")}</h1>

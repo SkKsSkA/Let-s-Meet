@@ -1,7 +1,6 @@
 import { serverMessages } from "@/lib/i18n/server";
 import { notFound, redirect } from "next/navigation";
 import { SetupNotice } from "@/components/SetupNotice";
-import { SiteHeader } from "@/components/SiteHeader";
 import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import type { BringItemRow, ContributionRow, EventRow, RsvpRow } from "@/lib/types";
 import type { TeamInvite } from "./EventTeam";
@@ -16,7 +15,6 @@ export default async function OrganizerPage({ params }: { params: { slug: string
   if (!sb) {
     return (
       <>
-        <SiteHeader />
         <main className="mx-auto max-w-xl px-5">
           <SetupNotice />
         </main>
@@ -44,7 +42,6 @@ export default async function OrganizerPage({ params }: { params: { slug: string
 
   return (
     <>
-      <SiteHeader />
       <OrganizerPanel
         event={ev}
         invites={(invites.data ?? []) as TeamInvite[]}

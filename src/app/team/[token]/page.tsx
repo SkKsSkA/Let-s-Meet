@@ -1,6 +1,5 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { SiteHeader } from "@/components/SiteHeader";
 import { serverMessages } from "@/lib/i18n/server";
 import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import type { BringItemRow, RsvpRow } from "@/lib/types";
@@ -24,7 +23,6 @@ export default async function TeamPage({ params }: { params: { token: string } }
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto max-w-3xl space-y-5 px-5 pb-12 pt-8">
         {event ? (
           <>

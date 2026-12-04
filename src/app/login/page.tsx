@@ -1,5 +1,4 @@
 import { serverMessages } from "@/lib/i18n/server";
-import { SiteHeader } from "@/components/SiteHeader";
 import { SetupNotice } from "@/components/SetupNotice";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { LoginForm } from "./LoginForm";
@@ -13,7 +12,6 @@ export default function LoginPage({ searchParams }: { searchParams: { next?: str
   const t = serverMessages();
   return (
     <>
-    <SiteHeader />
     <main className="mx-auto max-w-md px-5 py-8">
       {supabaseConfigured ? (
         <div className="card-pop mt-10">

@@ -3,15 +3,18 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { HeaderNav, MobileMenu } from "./HeaderNav";
 import { LanguagePicker } from "./LocaleProvider";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { readSessionClaims, sessionFresh } from "@/lib/supabase/session";
 
 /**
  * Шапка в одну строку на всю ширину: логотип в левом углу, разделы рядом с ним,
  * справа язык, аккаунт и «Создать встречу». Прилипает к верху при прокрутке.
+ * Живёт в общем layout: при переходах по сайту не перерисовывается и в сеть не ходит.
+ * «Вошёл ли» читается из cookie сессии — только для вида кнопок, данные это не открывает.
  */
 export async function SiteHeader() {
   const t = serverMessages();
-  const user = await getCurrentUser();
+  const user = sessionFresh(readSessionClaims(cookies().getAll()));
 
   return (
     <header className="site-header">

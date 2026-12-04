@@ -1,6 +1,5 @@
 import { serverMessages } from "@/lib/i18n/server";
 import { notFound, redirect } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
 import { SetupNotice } from "@/components/SetupNotice";
 import { getCurrentUser, getServerSupabase } from "@/lib/supabase/server";
 import { NewEventForm, type EventCopy, type EventEdit } from "./NewEventForm";
@@ -16,7 +15,6 @@ export default async function NewEventPage({ searchParams }: { searchParams: { d
   if (!sb) {
     return (
       <>
-        <SiteHeader />
         <main className="mx-auto max-w-xl px-5 py-8">
           <SetupNotice />
         </main>
@@ -55,7 +53,6 @@ export default async function NewEventPage({ searchParams }: { searchParams: { d
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto max-w-md px-5 pb-12 pt-5">
         <h1 className="h-display mt-4 text-3xl leading-tight">{t(eventEdit ? "editEvent" : copy ? "duplicateEventTitle" : "newEvent")}</h1>
         {copy && <p className="mt-3">{t("duplicateEventHint")}</p>}

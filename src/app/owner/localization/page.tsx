@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
 import { CATALOGS, LOCALES } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
@@ -46,7 +45,6 @@ export default async function LocalizationPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto max-w-5xl space-y-6 px-5 pb-12 pt-4 sm:px-8">
         <p><Link href="/owner" className="font-bold underline">← {t("ownerAnalytics")}</Link></p>
         <h1 className="h-display text-3xl">{t("qlTitle")}</h1>

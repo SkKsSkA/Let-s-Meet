@@ -3,6 +3,7 @@ import "./globals.css";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export function generateMetadata(): Metadata {
   return {
@@ -28,7 +29,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/Montserrat-Variable.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
-        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+        <LocaleProvider locale={locale}>
+          {/* Шапка одна на весь сайт: при переходах остаётся на месте, меняется только содержимое */}
+          <SiteHeader />
+          {children}
+        </LocaleProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

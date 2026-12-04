@@ -1,7 +1,6 @@
 import { serverMessages } from "@/lib/i18n/server";
 import Link from "next/link";
 import { ScrollScene } from "@/components/ScrollScene";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export function generateMetadata() {
   return { title: serverMessages()("howItWorks") };
@@ -17,7 +16,6 @@ export default function HowPage() {
   ] as const;
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto max-w-7xl px-5 pb-16 pt-10 sm:px-8">
         <h1 className="h-display mb-8 text-[clamp(2.35rem,5.5vw,4.25rem)] leading-[1.05]">{t("threeSteps")}</h1>
         <div className="grid gap-6 sm:gap-10">

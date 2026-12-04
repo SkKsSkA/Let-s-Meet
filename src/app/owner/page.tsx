@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
 import { formatKind } from "@/lib/format";
 import { getLocale, serverMessages } from "@/lib/i18n/server";
 import { getOwnerAnalytics, isAnalyticsOwner } from "@/lib/owner-analytics";
@@ -29,7 +28,6 @@ export default async function OwnerPage({ searchParams }: { searchParams: { peri
   ];
   return (
     <>
-      <SiteHeader />
       <main className="mx-auto max-w-5xl space-y-6 px-5 pb-12 pt-4 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="h-display text-3xl">{t("ownerAnalytics")}</h1>

@@ -2,7 +2,6 @@ import { serverMessages } from "@/lib/i18n/server";
 import Link from "next/link";
 import { IntroFilmLazy } from "@/components/IntroFilmLazy";
 import { IntroReplayButton } from "@/components/IntroReplayButton";
-import { SiteHeader } from "@/components/SiteHeader";
 
 /**
  * Главная — коротко: первый экран, три шага одной строкой и два действия.
@@ -23,7 +22,6 @@ export default function Home() {
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-[470px] hidden sm:block h-36 w-36 rounded-full bg-sun" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 top-[1020px] hidden sm:block h-28 w-28 rounded-full bg-sky" />
 
-      <SiteHeader />
       <div className="relative z-10">
         <main>
           <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-12 px-5 pb-14 pt-10 sm:px-8">

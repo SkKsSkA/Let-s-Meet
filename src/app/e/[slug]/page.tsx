@@ -3,7 +3,6 @@ import type { Locale } from "@/lib/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SetupNotice } from "@/components/SetupNotice";
-import { SiteHeader } from "@/components/SiteHeader";
 import { demoEvent } from "@/lib/demo";
 import { formatDate, formatTime } from "@/lib/format";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -37,7 +36,6 @@ export default async function InvitePage({ params }: { params: { slug: string } 
   if (ev === "no-backend") {
     return (
       <>
-        <SiteHeader />
         <main className="mx-auto max-w-xl px-5 py-8">
           <SetupNotice />
         </main>
@@ -47,7 +45,6 @@ export default async function InvitePage({ params }: { params: { slug: string } 
   if (!ev) notFound();
   return (
     <>
-      <SiteHeader />
       <InviteClient initial={ev} demo={params.slug === "demo"} />
     </>
   );
