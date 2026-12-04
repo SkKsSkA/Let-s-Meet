@@ -37,21 +37,40 @@
 .intro__flash { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(circle at 50% 45%, rgba(255, 240, 220, 0.35), transparent 60%); animation: intro-flash 0.8s ease-out both; }
 @keyframes intro-flash { from { opacity: 1; } to { opacity: 0; } }
 
-.intro__progress { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; width: min(560px, calc(100% - 180px)); z-index: 4; }
-.intro__bar { flex: 1; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
-.intro__bar > span { display: block; height: 100%; background: var(--lime); transform-origin: left; }
-.intro__skip { position: absolute; top: 10px; right: 16px; z-index: 5; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.45); background: rgba(11, 6, 38, 0.45); color: #fff; font-weight: 700; backdrop-filter: blur(8px); }
+.intro__progress { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; width: min(560px, calc(100% - 260px)); z-index: 5; }
+.intro__bar { flex: 1; height: 16px; padding: 6px 0; border: 0; background: none; cursor: pointer; }
+.intro__bar > span { display: block; height: 4px; border-radius: 9px; background: var(--lime); transform-origin: left; box-shadow: -999px 0 0 999px rgba(255, 255, 255, 0.2) inset; }
+.intro__bar { position: relative; }
+.intro__bar::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, 0.22); }
+.intro__bar > span { position: relative; box-shadow: none; }
+.intro__bar:hover::before { background: rgba(255, 255, 255, 0.4); }
+.intro__bar:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 6px; }
+.intro__top { position: absolute; top: 10px; right: 16px; z-index: 5; display: flex; gap: 8px; }
+.intro__round { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.45); background: rgba(11, 6, 38, 0.45); color: #fff; backdrop-filter: blur(8px); cursor: pointer; }
+.intro__round:hover { background: rgba(11, 6, 38, 0.8); }
+.intro__tap { position: absolute; inset: 0; z-index: 3; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.intro__nav { position: absolute; top: 50%; z-index: 5; width: 54px; height: 54px; margin-top: -27px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.35); background: rgba(11, 6, 38, 0.4); color: #fff; backdrop-filter: blur(10px); cursor: pointer; opacity: 0.75; transition: opacity 0.2s, transform 0.2s, background 0.2s; }
+.intro__nav:hover { opacity: 1; background: rgba(11, 6, 38, 0.75); transform: scale(1.08); }
+.intro__nav:active { transform: scale(0.94); }
+.intro__nav:disabled { opacity: 0.25; cursor: default; transform: none; }
+.intro__nav:focus-visible, .intro__round:focus-visible, .intro__skip:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.intro__nav--prev { left: 20px; }
+.intro__nav--next { right: 20px; }
+.intro__paused { position: absolute; left: 50%; top: 50%; z-index: 4; width: 84px; height: 84px; margin: -42px 0 0 -42px; display: grid; place-items: center; border-radius: 50%; background: rgba(11, 6, 38, 0.55); color: #fff; backdrop-filter: blur(8px); pointer-events: none; animation: intro-pop 0.25s both; }
+.intro.is-paused .intro__stage *, .intro.is-paused .intro__stage *::before, .intro.is-paused .intro__stage *::after,
+.intro.is-paused .intro__caption, .intro.is-paused .intro__caption *, .intro.is-paused .intro__letterbox::before, .intro.is-paused .intro__letterbox::after { animation-play-state: paused !important; }
+.intro__skip { position: relative; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.45); background: rgba(11, 6, 38, 0.45); color: #fff; font-weight: 700; backdrop-filter: blur(8px); }
 .intro__skip:hover { background: rgba(11, 6, 38, 0.8); }
 
 /* ── Подпись ── */
-.intro__caption { position: absolute; left: 0; right: 0; bottom: 34px; padding: 0 20px; text-align: center; z-index: 4; text-shadow: 0 2px 18px rgba(5, 2, 20, 0.8); }
+.intro__caption { position: absolute; left: 0; right: 0; bottom: 34px; padding: 0 84px; text-align: center; z-index: 4; pointer-events: none; text-shadow: 0 2px 18px rgba(5, 2, 20, 0.8); }
 .intro[data-scene="6"] .intro__caption { bottom: auto; top: 24%; }
 .intro__step { display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-shadow: none; animation: intro-pop 0.5s cubic-bezier(.2,1.6,.4,1) both; }
 .intro__caption > p { margin: 0 auto; max-width: 820px; font-weight: 800; font-size: clamp(22px, 3.3vw, 38px); line-height: 1.15; }
 .intro__caption > p { animation: intro-words 0.9s 0.15s cubic-bezier(.2,.9,.3,1) both; }
 @keyframes intro-words { from { opacity: 0; transform: translateY(24px); filter: blur(8px); letter-spacing: 0.04em; } }
 .intro__caption > p.intro__finale { font-size: clamp(30px, 5.6vw, 64px); color: var(--lime); text-shadow: 4px 4px 0 var(--ink), 0 0 40px rgba(200, 245, 66, 0.35); }
-.intro__end { animation: intro-rise 0.8s 1.6s both; }
+.intro__end { animation: intro-rise 0.8s 1.6s both; pointer-events: auto; }
 .intro__end > p { margin: 10px 0 14px; font-size: 18px; opacity: 0.9; }
 .intro__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 @keyframes intro-rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } }
@@ -294,7 +313,11 @@
 @media (max-height: 680px) { .intro-kaspi { scale: 0.8; } .intro-share { scale: 0.8; } }
 @media (max-width: 900px) { .intro-hud { display: none; } }
 @media (max-width: 640px) {
-  .intro__progress { left: 16px; transform: none; width: calc(100% - 190px); }
+  .intro__progress { left: 12px; transform: none; width: calc(100% - 200px); }
+  .intro__nav { width: 40px; height: 40px; margin-top: -20px; opacity: 0.55; }
+  .intro__nav--prev { left: 8px; }
+  .intro__nav--next { right: 8px; }
+  .intro__caption { padding: 0 52px; }
   .intro-phone-wrap { top: 42%; }
   .intro-share { top: 60%; }
   .intro-mate__phone { left: -27px; top: -50px; width: 54px; height: 100px; border-radius: 13px; }

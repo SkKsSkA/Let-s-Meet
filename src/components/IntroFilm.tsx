@@ -256,19 +256,59 @@ export function IntroFilm() {
   const [open, setOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [run, setRun] = useState(0);
+  const [nav, setNav] = useState(0);
+  const [paused, setPaused] = useState(false);
   const start = useRef(0);
+  const now = useRef(0);
+  const pausedAt = useRef<number | null>(null);
+  const touch = useRef<{ x: number; y: number; at: number; held: boolean; timer: number } | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   const play = useCallback(() => {
     setElapsed(0);
+    now.current = 0;
+    pausedAt.current = null;
+    setPaused(false);
     setRun(r => r + 1);
     setOpen(true);
+  }, []);
+
+  /** Перемотка как в сторис: на любую точку ролика, с паузой или без. */
+  const seek = useCallback((target: number) => {
+    const at = clamp(target, 0, TOTAL);
+    const t0 = performance.now();
+    start.current = t0 - at;
+    if (pausedAt.current !== null) pausedAt.current = t0;
+    now.current = at;
+    setElapsed(at);
+    setNav(n => n + 1);
+  }, []);
+
+  const pause = useCallback((on: boolean) => {
+    const t0 = performance.now();
+    if (on && pausedAt.current === null) pausedAt.current = t0;
+    if (!on && pausedAt.current !== null) {
+      start.current += t0 - pausedAt.current;
+      pausedAt.current = null;
+    }
+    setPaused(on);
   }, []);
 
   const close = useCallback(() => {
     setOpen(false);
     try { localStorage.setItem(SEEN, "1"); } catch { /* приватный режим */ }
   }, []);
+
+  /** Вперёд — следующая сцена (в конце закрывает ролик). Назад — начало сцены или предыдущая, как в сторис. */
+  const step = useCallback((dir: 1 | -1) => {
+    const current = Math.max(0, STARTS.findLastIndex(s => now.current >= s));
+    if (dir > 0) {
+      if (now.current >= TOTAL - 1) close();
+      else seek(current === SCENES.length - 1 ? TOTAL : STARTS[current + 1]);
+    } else {
+      seek(now.current - STARTS[current] > 1200 || current === 0 ? STARTS[current] : STARTS[current - 1]);
+    }
+  }, [close, seek]);
 
   useEffect(() => {
     let seen = false;
@@ -284,13 +324,24 @@ export function IntroFilm() {
     if (!open) return;
     start.current = performance.now();
     let raf = 0;
-    const tick = (now: number) => {
-      const value = now - start.current;
-      setElapsed(Math.min(value, TOTAL));
-      if (value < TOTAL) raf = requestAnimationFrame(tick);
+    const tick = (t: number) => {
+      if (pausedAt.current === null) {
+        const value = Math.min(t - start.current, TOTAL);
+        now.current = value;
+        setElapsed(value);
+      }
+      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      else if (event.key === "ArrowRight") step(1);
+      else if (event.key === "ArrowLeft") step(-1);
+      else if (event.key === " " && !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) {
+        event.preventDefault();
+        pause(pausedAt.current === null);
+      }
+    };
     window.addEventListener("keydown", key);
     document.documentElement.style.overflow = "hidden";
     closeButton.current?.focus();
@@ -299,7 +350,7 @@ export function IntroFilm() {
       window.removeEventListener("keydown", key);
       document.documentElement.style.overflow = "";
     };
-  }, [open, run, close]);
+  }, [open, run, close, step, pause]);
 
   const prompt = t("promptExample");
   const spans = useMemo(() => introSpans(prompt), [prompt]);
@@ -309,6 +360,31 @@ export function IntroFilm() {
   const party = useMemo(() => <Party />, []);
 
   if (!open) return null;
+
+  // Касание: короткое — листает (левая треть назад, остальное вперёд), долгое — пауза, свайп — листает.
+  const onDown = (event: React.PointerEvent) => {
+    const timer = window.setTimeout(() => {
+      if (touch.current) { touch.current.held = true; pause(true); }
+    }, 260);
+    touch.current = { x: event.clientX, y: event.clientY, at: performance.now(), held: false, timer };
+  };
+  const onUp = (event: React.PointerEvent) => {
+    const t = touch.current;
+    touch.current = null;
+    if (!t) return;
+    window.clearTimeout(t.timer);
+    const dx = event.clientX - t.x;
+    if (t.held) { pause(false); return; }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(event.clientY - t.y)) step(dx < 0 ? 1 : -1);
+    else step(event.clientX < window.innerWidth / 3 ? -1 : 1);
+  };
+  const onCancel = () => {
+    const t = touch.current;
+    touch.current = null;
+    if (!t) return;
+    window.clearTimeout(t.timer);
+    if (t.held) pause(false);
+  };
 
   const scene = Math.max(0, STARTS.findLastIndex(s => elapsed >= s));
   const local = elapsed - STARTS[scene];
@@ -363,11 +439,11 @@ export function IntroFilm() {
   const partyCam = `${hand} scale(${1.18 - p6 * 0.18})`;
 
   return (
-    <div className="intro" role="dialog" aria-modal="true" aria-label={t("introLabel")} key={run} data-scene={scene + 1}>
+    <div className={`intro${paused ? " is-paused" : ""}`} role="dialog" aria-modal="true" aria-label={t("introLabel")} key={run} data-scene={scene + 1}>
       <div className="intro__stage" aria-hidden="true">
         {/* ── 1. Ночной город ── */}
         {show(0) && (
-          <div className={cls(0)}>
+          <div className={cls(0)} key={`s0-${nav}`}>
             <div className="intro-cam" style={{ transform: cityCam, filter: cityFocus }}>{city}</div>
             <div className="intro-flare" style={{ opacity: 0.35 + dolly * 0.4 }} />
           </div>
@@ -375,7 +451,7 @@ export function IntroFilm() {
 
         {/* ── 2. ML: нейросеть и показатели по бокам телефона ── */}
         {show(1) && (
-          <div className={cls(1)}>
+          <div className={cls(1)} key={`s1-${nav}`}>
             <div className="intro-hud intro-hud--left">
               <p className="intro-hud__title"><span className="intro-dot" />{t("draftMl")}</p>
               {net}
@@ -462,7 +538,7 @@ export function IntroFilm() {
 
         {/* ── 3. Карта OpenStreetMap ── */}
         {show(2) && (
-          <div className={cls(2, pinDrop ? " is-pinned" : "")}>
+          <div className={cls(2, pinDrop ? " is-pinned" : "")} key={`s2-${nav}`}>
             <div className="intro-map-cam" style={{ transform: mapCam }}>
               <div className="intro-map-plane">
                 {map}
@@ -488,7 +564,7 @@ export function IntroFilm() {
 
         {/* ── 4. Ссылка разлетается друзьям ── */}
         {show(3) && (
-          <div className={cls(3)}>
+          <div className={cls(3)} key={`s3-${nav}`}>
             <div className="intro-share">
               <div className="intro-host">
                 <svg viewBox="0 0 24 24" width="34" height="34"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
@@ -520,7 +596,7 @@ export function IntroFilm() {
 
         {/* ── 5. Сбор через Kaspi ── */}
         {show(4) && (
-          <div className={cls(4)}>
+          <div className={cls(4)} key={`s4-${nav}`}>
             <div className="intro-kaspi" style={{ transform: `${hand} rotateX(${(1 - s5) * 14}deg) rotateY(${(1 - s5) * -18}deg)` }}>
               <div className="intro-kaspi__head">Kaspi</div>
               <p className="intro-kaspi__label">{t("raised")}</p>
@@ -541,7 +617,7 @@ export function IntroFilm() {
 
         {/* ── 6. Праздник ── */}
         {show(5) && (
-          <div className={cls(5)}>
+          <div className={cls(5)} key={`s5-${nav}`}>
             <div className="intro-cam" style={{ transform: partyCam }}>
               {party}
               <div className="intro-crowd">
@@ -575,20 +651,37 @@ export function IntroFilm() {
       <div className="intro__vignette" aria-hidden="true" />
       <div className="intro__grain" aria-hidden="true" />
       <div className="intro__letterbox" aria-hidden="true" />
-      <div className="intro__flash" key={`f${scene}`} aria-hidden="true" />
+      <div className="intro__flash" key={`f${scene}-${nav}`} aria-hidden="true" />
 
-      <div className="intro__progress" aria-hidden="true">
+      {/* Зона касаний поверх кадра, как в сторис */}
+      <div className="intro__tap" aria-hidden="true" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={onCancel} onPointerLeave={onCancel} onContextMenu={e => e.preventDefault()} />
+
+      <div className="intro__progress">
         {SCENES.map((d, i) => (
-          <span key={i} className="intro__bar">
+          <button key={i} type="button" className="intro__bar" onClick={() => seek(STARTS[i])} aria-label={t("introGoTo", { n: i + 1 })} aria-current={scene === i ? "step" : undefined}>
             <span style={{ transform: `scaleX(${clamp((elapsed - STARTS[i]) / d)})` }} />
-          </span>
+          </button>
         ))}
       </div>
-      <button ref={closeButton} type="button" className="intro__skip" onClick={close}>
-        {done ? t("introToSite") : t("introSkip")}
+      <div className="intro__top">
+        <button type="button" className="intro__round" onClick={() => pause(!paused)} aria-label={paused ? t("introPlay") : t("introPause")} aria-pressed={paused}>
+          {paused
+            ? <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor" /></svg>
+            : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.5" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1.5" fill="currentColor" /></svg>}
+        </button>
+        <button ref={closeButton} type="button" className="intro__skip" onClick={close}>
+          {done ? t("introToSite") : t("introSkip")}
+        </button>
+      </div>
+      <button type="button" className="intro__nav intro__nav--prev" onClick={() => step(-1)} aria-label={t("introPrev")} disabled={scene === 0 && local < 1200}>
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
+      <button type="button" className="intro__nav intro__nav--next" onClick={() => step(1)} aria-label={done ? t("introToSite") : t("introNext")}>
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {paused && <div className="intro__paused" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><rect x="6" y="4.5" width="4" height="15" rx="1.5" fill="currentColor" /><rect x="14" y="4.5" width="4" height="15" rx="1.5" fill="currentColor" /></svg></div>}
 
-      <div className="intro__caption" key={scene}>
+      <div className="intro__caption" key={`c${scene}-${nav}`}>
         <span className="intro__step">{String(scene + 1).padStart(2, "0")} / {String(SCENES.length).padStart(2, "0")}</span>
         <p className={scene === 5 ? "intro__finale" : undefined}>{t(STEP_KEYS[scene])}</p>
         {scene === 5 && (
