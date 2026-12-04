@@ -44,7 +44,7 @@ const profiles: Record<(typeof KINDS)[number], EventProfile> = {
     },
   },
   "Настольные игры": {
-    search: "антикафе", // qazlingua-ignore: запрос к OpenStreetMap, категория по-русски
+    search: "кафе", // qazlingua-ignore: запрос к OpenStreetMap; антикафе там почти не отмечены
     perGuest: 2500,
     ideas: {
       ru: { venue: "Антикафе с большим столом и хорошим освещением", dress: "Удобная повседневная одежда", bring: ["Настольные игры", "Блокнот для очков", "Перекус"] },

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getLocale } from "@/lib/i18n/server";
-import { searchPlaces } from "@/lib/nominatim";
+import { searchVenues } from "@/lib/nominatim";
 import { VENUE_QUERY_LIMIT } from "@/lib/places";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Поиск площадок через OpenStreetMap Nominatim, без API-ключа. Правила Nominatim — в src/lib/nominatim.ts. */
+/** Поиск площадок через OpenStreetMap Nominatim, без API-ключа: по типу места («bar in Алматы») и по названию. Правила Nominatim — в src/lib/nominatim.ts. */
 const headers = { "Cache-Control": "private, no-store" };
 const recentSearches = new Map<string, number>();
 let windowEndsAt = 0;
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   }
   recentSearches.set(user.id, searches + 1);
 
-  const result = await searchPlaces(query, getLocale(), request.signal);
+  const result = await searchVenues(query, getLocale(), request.signal);
   if ("error" in result) {
     return NextResponse.json({ error: result.error }, { status: result.error === "rate_limited" ? 429 : 502, headers });
   }

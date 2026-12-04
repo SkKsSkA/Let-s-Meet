@@ -1,7 +1,8 @@
 import "server-only";
 import { siteUrl } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
-import type { VenuePlace } from "@/lib/places";
+import { findDestination } from "@/lib/ml/destinations";
+import { venueTypeQuery, type VenuePlace } from "@/lib/places";
 
 /**
  * Клиент OpenStreetMap Nominatim, общий для поиска площадок и ссылки «Открыть на карте».
@@ -59,8 +60,8 @@ const acceptLanguage: Record<Locale, string> = { ru: "ru", kk: "kk,ru", en: "en,
 
 export type SearchResult = { places: VenuePlace[] } | { error: "rate_limited" | "unavailable" };
 
-export async function searchPlaces(query: string, locale: Locale, signal?: AbortSignal, limit = 6): Promise<SearchResult> {
-  const key = `${locale}:${limit}:${query.toLowerCase()}`;
+export async function searchPlaces(query: string, locale: Locale, signal?: AbortSignal, limit = 6, namedOnly = false, anywhere = false): Promise<SearchResult> {
+  const key = `${locale}:${limit}:${namedOnly ? "n:" : ""}${anywhere ? "w:" : ""}${query.toLowerCase()}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return { places: hit.places };
 
@@ -73,7 +74,7 @@ export async function searchPlaces(query: string, locale: Locale, signal?: Abort
     q: query,
     format: "jsonv2",
     addressdetails: "1",
-    countrycodes: "kz",
+    ...(anywhere ? {} : { countrycodes: "kz" }),
     limit: String(limit),
     "accept-language": acceptLanguage[locale] ?? "ru",
   }).toString();
@@ -100,8 +101,10 @@ export async function searchPlaces(query: string, locale: Locale, signal?: Abort
       const type = text(item.osm_type, 20);
       const osmId = typeof item.osm_id === "number" || typeof item.osm_id === "string" ? String(item.osm_id) : "";
       const id = type && osmId ? `${type}/${osmId}` : "";
+      if (namedOnly && !text(item.name, 120)) continue; // по типу: безымянные парки и скамейки не нужны
       const name = text(item.name, 120) || text(item.display_name, 400).split(",")[0].trim().slice(0, 120);
-      const address = shortAddress(item);
+      // у страны или города за рубежом нет улицы: подписываем страной («Анталья — Турция»)
+      const address = shortAddress(item) || (anywhere ? text(item.address?.country, 60) || name : "");
       if (!id || !name || !address || seen.has(id)) continue;
       seen.add(id);
       const lat = Number(item.lat), lng = Number(item.lon);
@@ -114,4 +117,21 @@ export async function searchPlaces(query: string, locale: Locale, signal?: Abort
   } catch {
     return { error: "unavailable" };
   }
+}
+
+/**
+ * Поиск площадок для карточки плана. «бар, Алматы» сначала ищем как тип места
+ * («bar in Алматы» — так Nominatim находит именно бары), а если ничего нет или это
+ * не тип — обычным текстовым поиском по названию и адресу.
+ */
+export async function searchVenues(query: string, locale: Locale, signal?: AbortSignal): Promise<SearchResult> {
+  // «Турция», «Анталья», «Дубай» — поездка за рубеж: ищем само место по всему миру
+  const destination = findDestination(query);
+  if (destination?.foreign) return searchPlaces(destination.name, locale, signal, 6, false, true);
+  const typed = venueTypeQuery(query);
+  if (typed) {
+    const byType = await searchPlaces(typed, locale, signal, 6, true);
+    if ("error" in byType || byType.places.length) return byType;
+  }
+  return searchPlaces(query, locale, signal);
 }
