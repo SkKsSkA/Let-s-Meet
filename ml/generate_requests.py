@@ -70,6 +70,40 @@ GUESTS_KK = ["15 адам", "20 қонақ", "10 адам", "8 адам", "30 қ
 BUDGET_RU = ["5000 тенге", "3 000 тенге", "10000 тенге", "7000 тг", "15 000 тенге", "2000 тенге", "50 000 тенге", "4000 ₸", "8 000 ₸", "20000 тенге"]
 BUDGET_KK = ["5000 теңге", "3 000 теңге", "10000 теңге", "7000 тг", "15 000 теңге", "2000 теңге", "50 000 теңге", "4000 ₸", "8 000 ₸", "20000 теңге"]
 
+# ── Класс «Другое»: занятия, которых нет среди 7 форматов ──
+# Нужен, чтобы модель формата не «натягивала» концерт или футбол на день рождения,
+# разметка видела в них НАЗВАНИЕ, а восстановление казахских букв не трогало заимствованные
+# слова (в казахском тексте «концерт», «футбол», «квиз» пишутся так же, как по-русски).
+OTHER = "Другое"
+# (именительный, винительный после «на», казахский дательный «-ке/-ға»)
+ACTIVITIES = {
+    "train": [
+        ("концерт", "концерт", "концертке"), ("футбол", "футбол", "футболға"), ("волейбол", "волейбол", "волейболға"),
+        ("квиз", "квиз", "квизге"), ("театр", "театр", "театрға"), ("кино", "кино", "киноға"), ("стендап", "стендап", "стендапқа"),
+        ("баскетбол", "баскетбол", "баскетболға"), ("йога", "йогу", "йогаға"), ("караоке", "караоке", "караокеге"),
+        ("боулинг", "боулинг", "боулингке"), ("хакатон", "хакатон", "хакатонға"), ("лекция", "лекцию", "лекцияға"),
+        ("выставка", "выставку", "көрмеге"), ("мастер-класс", "мастер-класс", "мастер-класқа"), ("теннис", "теннис", "теннисқа"),
+        ("фестиваль", "фестиваль", "фестивальға"), ("опера", "оперу", "операға"), ("бильярд", "бильярд", "бильярдқа"),
+        ("велопрогулка", "велопрогулку", "велосеруенге"), ("каток", "каток", "катокқа"), ("хоккей", "хоккей", "хоккейге"),
+        ("шахматы", "шахматы", "шахматқа"), ("спектакль", "спектакль", "спектакльге"), ("тренировка", "тренировку", "жаттығуға"),
+    ],
+    # В проверке — занятия, которых не было в обучении: так видно, обобщает ли модель
+    "test": [
+        ("бадминтон", "бадминтон", "бадминтонға"), ("мюзикл", "мюзикл", "мюзиклге"), ("падел", "падел", "падел"),
+        ("покер", "покер", "покерге"), ("лазертаг", "лазертаг", "лазертагқа"), ("скалодром", "скалодром", "скалодромға"),
+        ("семинар", "семинар", "семинарға"), ("джаз-вечер", "джаз-вечер", "джаз кешіне"),
+    ],
+}
+# Во что можно «играть» (ойнаймыз): игры и спорт; на остальное «идём» (барамыз)
+PLAYABLE = {"футбол", "волейбол", "квиз", "баскетбол", "боулинг", "теннис", "бильярд", "хоккей", "шахматы",
+            "бадминтон", "падел", "покер", "лазертаг"}
+# (слова до названия, название, слова после) — глаголы и предлоги не входят в название
+OTHER_TITLES_RU = [("", "{A}", ""), ("", "{A}", ""), ("", "{A} с друзьями", ""), ("", "{A} с коллегами", ""),
+                   ("", "{A} у {n}", ""), ("идём на", "{acc}", ""), ("пойдём на", "{acc}", ""), ("сходим на", "{acc}", "")]
+OTHER_TITLES_KK = [("", "{A}", ""), ("", "{A}", ""), ("", "{dat}", "барамыз"), ("", "{dat}", "барайық"), ("достармен", "{a}", "")]
+OTHER_PLAY_KK = [("", "{a}", "ойнаймыз"), ("достармен", "{a}", "ойнаймыз")]
+
+
 LEAD_RU = ["", "", "", "Хочу организовать", "хочу собрать друзей на", "привет! хочу устроить", "помоги с", "Давай соберёмся:", "Нужно устроить", "Планирую", "Помоги организовать", "Организуй", "Сделай встречу:", "Устраиваем"]
 LEAD_KK = ["", "", "", "Ұйымдастырғым келеді:", "Жиналайық:", "Жоспарлап жатырмын:", "Көмектесші:", "Кездесу жасашы:"]
 TAIL_RU = ["", "", "", "возьмём торт и шары", "скинемся на подарок", "всех ждём!", "будет весело", "приходите с друзьями", "соберём деньги на аренду"]
@@ -81,29 +115,39 @@ def split_list(items, part, ratio=4):
     return [x for i, x in enumerate(items) if (i % ratio == ratio - 1) == (part == "test")] or items
 
 
+def other_title(rng, part, lang, name):
+    """Название-компонент для класса «Другое»: [(до, O), (название, TITLE), (после, O)]."""
+    a, acc, dat = rng.choice(ACTIVITIES[part])
+    pool = OTHER_TITLES_RU if lang == "ru" else OTHER_TITLES_KK + (OTHER_PLAY_KK * 2 if a in PLAYABLE else [])
+    pre, title, post = rng.choice(pool)
+    fill = dict(A=a[0].upper() + a[1:], a=a, acc=acc, dat=dat, n=name)
+    return [(pre, None), (title.format(**fill), "TITLE"), (post, None)]
+
+
 def chunks_ru(rng, part):
-    kind = rng.randrange(7)
+    kind = 7 if rng.random() < 0.15 else rng.randrange(7)
     name = rng.choice(NAMES_RU[part])
-    title = rng.choice(TITLES_RU[kind]).format(n=name)
+    title_comp = other_title(rng, part, "ru", name) if kind == 7 else [(rng.choice(TITLES_RU[kind]).format(n=name), "TITLE")]
     comps = []
-    if rng.random() < 0.9:
+    short = rng.random() < 0.2  # короткие запросы: «концерт в субботу», «футбол завтра»
+    if rng.random() < (0.5 if short else 0.9):
         p, v = rng.choice(split_list(DATES_RU, part))
         comps.append([(p, None), (v, "DATE")])
-    if rng.random() < 0.85:
+    if rng.random() < (0.3 if short else 0.85):
         p, v = rng.choice(split_list(TIMES_RU, part))
         comps.append([(p, None), (v, "TIME")])
-    if rng.random() < 0.8:
+    if not short and rng.random() < 0.8:
         p, v = rng.choice(split_list(PLACES_RU, part))
         v = v.format(v=rng.choice(VENUE_NAMES[part]))
         comps.append([(p, None), (v, "PLACE")])
-    if rng.random() < 0.55:
+    if not short and rng.random() < 0.55:
         lead = rng.choice(["дресс-код", "дресс-код:", "дресскод", "форма одежды", "дресс-код —"])
         comps.append([(lead, None), (rng.choice(DRESS_RU), "DRESS")])
-    if rng.random() < 0.45:
+    if not short and rng.random() < 0.45:
         g = rng.choice(GUESTS_RU)
         pre = rng.choice(["", "на", "нас будет", "компания", "нас", "собираемся"])
         comps.append([(pre, None), (g, "GUESTS")])
-    if rng.random() < 0.4:
+    if not short and rng.random() < 0.4:
         b = rng.choice(BUDGET_RU)
         style = rng.random()
         if style < 0.35:
@@ -115,31 +159,34 @@ def chunks_ru(rng, part):
     rng.shuffle(comps)
     # Название обычно в начале, иногда после даты.
     pos = 0 if rng.random() < 0.8 else min(1, len(comps))
-    comps.insert(pos, [(title, "TITLE")])
-    lead = rng.choice(LEAD_RU)
-    tail = rng.choice(TAIL_RU)
+    comps.insert(pos, title_comp)
+    lead = "" if short else rng.choice(LEAD_RU)
+    tail = "" if short or kind == 7 else rng.choice(TAIL_RU)
     parts = ([[(lead, None)]] if lead else []) + comps + ([[(tail, None)]] if tail else [])
     return parts, kind
 
 
 def chunks_kk(rng, part):
-    kind = rng.randrange(7)
+    kind = 7 if rng.random() < 0.15 else rng.randrange(7)
     name = rng.choice(NAMES_KK[part])
-    title = rng.choice(TITLES_KK[kind]).format(n=name)
+    title_comp = other_title(rng, part, "kk", name) if kind == 7 else None
+    title = None if kind == 7 else rng.choice(TITLES_KK[kind]).format(n=name)
     comps = []
-    if rng.random() < 0.9:
+    short = rng.random() < 0.2
+    # В коротком казахском запросе всегда есть казахское слово (дата), иначе «концерт» не отличить от русского
+    if short or rng.random() < 0.9:
         comps.append([(rng.choice(split_list(DATES_KK, part)), "DATE")])
-    if rng.random() < 0.85:
+    if rng.random() < (0.3 if short else 0.85):
         comps.append([(rng.choice(split_list(TIMES_KK, part)), "TIME")])
-    if rng.random() < 0.8:
+    if not short and rng.random() < 0.8:
         comps.append([(rng.choice(split_list(PLACES_KK, part)).format(v=rng.choice(VENUE_NAMES[part])), "PLACE")])
     extra = []
-    if rng.random() < 0.55:
+    if not short and rng.random() < 0.55:
         lead = rng.choice(["дресс-код", "дресс-код:", "киім:", "дресс-код —"])
         extra.append([(lead, None), (rng.choice(DRESS_KK), "DRESS")])
-    if rng.random() < 0.45:
+    if not short and rng.random() < 0.45:
         extra.append([(rng.choice(GUESTS_KK), "GUESTS"), (rng.choice(["", "боламыз", "шақырамыз"]), None)])
-    if rng.random() < 0.4:
+    if not short and rng.random() < 0.4:
         b = rng.choice(BUDGET_KK)
         style = rng.random()
         if style < 0.35:
@@ -149,15 +196,17 @@ def chunks_kk(rng, part):
         else:
             extra.append([("жалпы бюджет", None), (b, "BUDGET")])
     rng.shuffle(comps)
-    if rng.random() < 0.55:
+    if kind != 7 and rng.random() < 0.55:
         # Казахский порядок слов: «Сенбіде 19:00-де кафеде Айгерімнің туған күнін тойлаймыз».
         verb = rng.choice(["тойлаймыз", "өткіземіз", "ұйымдастырамыз", "жоспарлап жатырмыз", "болады"])
         main = comps + [[(title, "TITLE"), (verb, None)]]
+    elif kind == 7 and rng.random() < 0.5:
+        main = comps + [title_comp]  # «Сенбіде концертке барамыз»
     else:
-        main = [[(title, "TITLE")]] + comps
+        main = [title_comp or [(title, "TITLE")]] + comps
     rng.shuffle(extra)
-    lead = rng.choice(LEAD_KK)
-    tail = rng.choice(TAIL_KK)
+    lead = "" if short else rng.choice(LEAD_KK)
+    tail = "" if short or kind == 7 else rng.choice(TAIL_KK)
     parts = ([[(lead, None)]] if lead else []) + main + extra + ([[(tail, None)]] if tail else [])
     return parts, kind
 
@@ -199,7 +248,7 @@ def build(part, n, seed):
         if lang == "kk" and rng.random() < 0.35:
             # Многие пишут по-казахски на русской раскладке: «Айгерімнің» → «Айгеримнин».
             text, stripped = strip_kk(text), True
-        rows.append({"text": text, "tokens": [t for t, _, _ in tokenize(text)], "tags": tags, "lang": lang, "kind": KINDS[kind], "stripped": stripped})
+        rows.append({"text": text, "tokens": [t for t, _, _ in tokenize(text)], "tags": tags, "lang": lang, "kind": OTHER if kind == 7 else KINDS[kind], "stripped": stripped})
     for r in rows:
         assert len(r["tokens"]) == len(r["tags"]), r
     return rows

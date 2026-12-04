@@ -10,6 +10,7 @@ import type { MlInsight } from "@/lib/ml/engine";
 import { SLOT_LABEL, VENUE_LABEL } from "@/lib/ml/labels";
 
 import { VenuePicker } from "./VenuePicker";
+import { VenueMap } from "@/components/VenueMap";
 
 type Step = "request" | "when" | "where" | "fund" | "review" | "applied";
 
@@ -138,14 +139,19 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
           <button type="submit" className="btn-sun w-full disabled:opacity-60" disabled={busy || prompt.trim().length < 3}>
             {busy ? t("drafting") : t("agentStart")}
           </button>
-          {busy && <p role="status" className="text-sm">{t("agentGeminiWaiting")}</p>}
         </>
       )}
       {draft && step !== "applied" && (
         <section className="space-y-3 rounded-2xl border-2 border-ink bg-white/75 p-4" aria-label={t("agentPlan")}>
           <p role="status" className="font-bold">{t(ml ? "draftMl" : fallbackReason ? "draftFallback" : "draftGemini")}</p>
           {ml?.restoredText && <p className="text-sm">{t("mlRestored", { text: ml.restoredText })}</p>}
-          {ml && <p className="text-sm">{t("mlKind", { kind: formatKind(ml.kind.value, locale), p: Math.round(ml.kind.confidence * 100) })}</p>}
+          {ml && (
+            <p className="text-sm">
+              {ml.kind.source === "learned" ? t("mlKindLearned", { kind: ml.kind.value })
+                : ml.kind.source === "phrase" ? t("mlKindNew", { kind: ml.kind.value })
+                : t("mlKind", { kind: formatKind(ml.kind.value, locale), p: Math.round(ml.kind.confidence * 100) })}
+            </p>
+          )}
           {ml && ml.unsure.length > 0 && (
             <p role="alert" className="text-sm font-semibold">{t("mlUnsure", { fields: ml.unsure.map(slot => t(SLOT_LABEL[slot])).join(", ") })}</p>
           )}
@@ -155,6 +161,8 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
           {draft.description && <p>{draft.description}</p>}
           <dl className="space-y-3">
             <div><dt className="font-bold">{t("location")}</dt><dd>{[draft.location_name, draft.address].filter(Boolean).join(", ") || t("venueTbd")}</dd>
+              {/* Карта появляется, когда место выбрано из поиска OpenStreetMap (есть координаты) */}
+              <VenueMap key={`${draft.lat},${draft.lng}`} name={draft.location_name} address={draft.address} lat={draft.lat} lng={draft.lng} geocode={false} />
             </div>
             {draft.dress_code.length > 0 && <div><dt className="font-bold">{t("dressCode")}</dt><dd>{draft.dress_code.join(", ")}</dd></div>}
             {draft.bring.length > 0 && <div><dt className="font-bold">{t("whoBringsWhat")}</dt><dd>{draft.bring.join(", ")}</dd></div>}
@@ -183,7 +191,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
           {ml && (
             <aside className="space-y-2 rounded-xl border-2 border-ink bg-mint/40 p-3" aria-label={t("mlPlanTitle")}>
               <h4 className="font-bold">{t("mlPlanTitle")}</h4>
-              {when && <p className="font-semibold">{formatDate(when, locale)} · {formatTime(when, locale)} · {t(VENUE_LABEL[ml.plan.best.venue])}</p>}
+              {when && <p className="font-semibold">{formatDate(when, locale)} · {formatTime(when, locale)} · {t(ml.venueLabel ?? VENUE_LABEL[ml.plan.best.venue])}</p>}
               <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white" aria-hidden="true">
                 <div className="h-full bg-mint" style={{ width: `${Math.round(ml.plan.best.rate * 100)}%` }} />
               </div>
@@ -198,7 +206,7 @@ export function EventAgent({ onApply }: { onApply: (draft: AgentDraft, requestId
                       const altWhen = eventStartIso(ml.patches[i].starts_at ?? "");
                       return (
                         <li key={alt.change} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                          <span>{altWhen ? `${formatDate(altWhen, locale)} · ${formatTime(altWhen, locale)}` : ""} · {t(VENUE_LABEL[alt.venue])} — {Math.round(alt.rate * 100)}%</span>
+                          <span>{altWhen ? `${formatDate(altWhen, locale)} · ${formatTime(altWhen, locale)}` : ""} · {t(ml.venueLabel ?? VENUE_LABEL[alt.venue])} — {Math.round(alt.rate * 100)}%</span>
                           <button type="button" className="chip bg-white" onClick={() => {
                             if (!draft) return;
                             const chosen = { ...draft, ...ml.patches[i], address: "", lat: null, lng: null };

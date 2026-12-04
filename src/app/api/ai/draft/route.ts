@@ -7,6 +7,7 @@ import { APP_TZ, formatKind, KINDS } from "@/lib/format";
 import { LOCALES, translate, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { mlDraft } from "@/lib/ml/engine";
+import { learnedKindsFor } from "@/lib/ml/learned-kinds";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { getServerSupabase, supabaseConfigured } from "@/lib/supabase/server";
 
@@ -240,7 +241,7 @@ async function aiDraft(prompt: string, key: string, locale: Locale, agent: boole
       "In agenda, suggest 3–5 short lines for a practical run of show. Use clock times only if the starting time is explicit. Otherwise use relative offsets such as +00:30. Respect the activities and duration the organizer provides.",
       "In the invitation description, propose one concrete activity adapted to the group. Respect the stated venue, mobility, equipment and spending constraints in each suggestion. Give a practical per-person estimate within the stated limit.",
       'Also include "date_hint": "YYYY-MM-DD" or null, "address": string or "", and "fund": null or {"title": string, "total": integer or null, "perGuest": integer or null, "guestCount": integer or null}. Use KZT for money.',
-      "Use null for starts_at unless the user explicitly gives both a day and a time. If the day is known, include date_hint even when the time is missing. Never invent a start time, a street address, a booking, guest counts or actual prices. Include venueSearch, a short search query for OpenStreetMap: one simple venue category in Russian (кафе, ресторан, бар, парк, коворкинг, библиотека, боулинг, антикафе) or the exact venue name, followed by the city. Use the city supplied by the user and default to Almaty if none is supplied. Suggest a suitable type of venue, dress code, useful items and a rough per-person KZT budget (numeric estimatePerGuest) tailored to the activity, audience and any stated constraints. Preserve user-provided details. Keep estimated costs separate from fund. Set fund to null unless the user asked to collect money. Never repeat payment details in the event description.",
+      "Use null for starts_at unless the user explicitly gives both a day and a time. If the day is known, include date_hint even when the time is missing. Never invent a start time, a street address, a booking, guest counts or actual prices. Include venueSearch, a short search query for OpenStreetMap: one simple venue category in Russian (кафе, ресторан, бар, парк, коворкинг, библиотека, боулинг, кинотеатр, театр, стадион, каток, бассейн, музей, концертный зал; never антикафе, OpenStreetMap has none) or the exact venue name, followed by the city. Use the city supplied by the user and default to Almaty if none is supplied. Suggest a suitable type of venue, dress code, useful items and a rough per-person KZT budget (numeric estimatePerGuest) tailored to the activity, audience and any stated constraints. Preserve user-provided details. Keep estimated costs separate from fund. Set fund to null unless the user asked to collect money. Never repeat payment details in the event description.",
     ] : []),
   ].join("\n");
 
@@ -327,7 +328,9 @@ export async function POST(request: Request) {
   // Основной путь: собственная ML-модель (src/lib/ml). Gemini — только если AGENT_ENGINE=gemini.
   if ((process.env.AGENT_ENGINE?.trim() || "ml") === "ml") {
     const now = nowLocal();
-    const { draft, insight } = mlDraft(prompt, locale, { date: now.date, dow: now.dow, year: Number(now.date.slice(0, 4)) });
+    // Новые форматы, которые организаторы вписывали сами, — агент узнаёт их во фразе
+    const learnedKinds = supabaseConfigured ? await learnedKindsFor(organizerId) : [];
+    const { draft, insight } = mlDraft(prompt, locale, { date: now.date, dow: now.dow, year: Number(now.date.slice(0, 4)) }, { learnedKinds });
     if (!agent) {
       const { date_hint, address, fund, estimatePerGuest, venueSearch, agenda, ...simple } = draft;
       return NextResponse.json({ draft: simple, source: "ml" });

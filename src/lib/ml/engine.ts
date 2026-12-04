@@ -4,16 +4,20 @@
  *   2. normalize*    — дата, время, числа (календарь и арифметика)
  *   3. plan()        — день, время и тип площадки с наибольшей ожидаемой явкой (ML)
  *   4. профиль формата — дресс-код, что принести, ориентир бюджета (справочник)
+ * Формат не ограничен семью готовыми: новые форматы агент берёт из фразы или
+ * из выученных по встречам пользователей (см. open-kinds.ts).
  */
 import type { AgentDraft } from "@/lib/event-agent";
 import { suggestEventDetails } from "@/lib/event-suggestions";
 import { formatKind, KINDS } from "@/lib/format";
-import { translate, type Locale } from "@/lib/i18n";
+import { translate, type Locale, type MessageKey } from "@/lib/i18n";
 import { suggestedVenueQuery } from "@/lib/places";
 import type { Venue } from "./features";
 import { understand, type Slot } from "./nlu";
 import { budgetScope, normalizeDate, normalizeTime, placeName, spanNumber, type Clock } from "./normalize";
 import { plan, venueOf, type Plan } from "./planner";
+import { findDestination } from "./destinations";
+import { activityVenueFor, basePresetFor, placeCueFor, TRIP_KIND, kindFromPhrase, LEARNED_KIND_BELOW, OTHER_KIND, learnedConfidence, matchLearnedKind, NOVEL_KIND_BELOW, type KindSource, type LearnedKind } from "./open-kinds";
 
 /** Запросы к OpenStreetMap (Nominatim): простые категории мест по-русски. */
 const VENUE_QUERY: Record<Venue, string> = {
@@ -21,7 +25,7 @@ const VENUE_QUERY: Record<Venue, string> = {
   restaurant: "ресторан", // qazlingua-ignore: запрос к OpenStreetMap
   bar: "бар", // qazlingua-ignore: запрос к OpenStreetMap
   loft: "бар", // qazlingua-ignore: запрос к OpenStreetMap
-  anticafe: "антикафе", // qazlingua-ignore: запрос к OpenStreetMap
+  anticafe: "кафе", // антикафе в OpenStreetMap почти не отмечены, ищем кафе
   library: "библиотека", // qazlingua-ignore: запрос к OpenStreetMap
   park: "парк", // qazlingua-ignore: запрос к OpenStreetMap
   nature: "место для пикника", // qazlingua-ignore: запрос к OpenStreetMap
@@ -37,7 +41,10 @@ export type PlanPatch = Pick<AgentDraft, "starts_at" | "date_hint" | "location_n
 export type MlInsight = {
   engine: "ml";
   restoredText: string | null;
-  kind: { value: string; confidence: number };
+  /** source: model — один из 7 готовых; learned — выучен по встречам пользователей; phrase — новый, из фразы. */
+  kind: { value: string; confidence: number; source: KindSource; preset: string };
+  /** Подпись площадки под само занятие (боулинг, кинотеатр…), если она известна. */
+  venueLabel: MessageKey | null;
   fields: FieldInsight[];
   unsure: Slot[];
   plan: Plan;
@@ -45,10 +52,50 @@ export type MlInsight = {
   patches: PlanPatch[];
 };
 
-export function mlDraft(prompt: string, locale: Locale, now: Clock): { draft: AgentDraft; insight: MlInsight } {
+export function mlDraft(
+  prompt: string, locale: Locale, now: Clock, options: { learnedKinds?: LearnedKind[] } = {},
+): { draft: AgentDraft; insight: MlInsight } {
   const t = translate(locale);
   const u = understand(prompt);
-  const kind = KINDS.find(k => k === u.kind.value) ?? KINDS[1];
+  // Модель формата знает 7 готовых классов и класс «Другое» — занятия не из списка
+  // (концерт, футбол, квиз). «Другое» или низкая уверенность → формат берётся из фразы.
+  const other = u.kind.value === OTHER_KIND;
+  const modelKind = KINDS.find(k => k === u.kind.value) ?? KINDS.find(k => u.kind.ranking.some(r => r.kind === k)) ?? KINDS[1];
+
+  // Формат: готовый, если модель уверена; иначе выученный по встречам пользователей или новый из фразы.
+  let eventKind: string = modelKind;
+  let kindSource: KindSource = "model";
+  let kindConfidence = u.kind.confidence;
+  if (other || u.kind.confidence < LEARNED_KIND_BELOW) {
+    const learned = matchLearnedKind(u.text, options.learnedKinds ?? []);
+    const fromPhrase = learned || (!other && u.kind.confidence >= NOVEL_KIND_BELOW) ? null : kindFromPhrase(u.tokens, u.spans, u.lang);
+    if (learned) {
+      eventKind = learned.kind; kindSource = "learned"; kindConfidence = learnedConfidence(learned.count);
+    } else if (fromPhrase) {
+      eventKind = fromPhrase; kindSource = "phrase"; kindConfidence = other ? u.kind.confidence : 1 - u.kind.confidence;
+    }
+  }
+  // Поездки и места, которые не занятия: «отдых в Турции», «аэропорт», «горы», «Шымбулак»
+  const destination = findDestination(u.text);
+  const cue = destination ? null : placeCueFor(u.text);
+  if (kindSource !== "learned") {
+    if (destination?.foreign) {
+      eventKind = TRIP_KIND; kindSource = "phrase";
+    } else if ((destination || (cue && !cue.kind)) && kindSource !== "model") {
+      eventKind = KINDS[2]; kindSource = "model"; // горы и озёра — готовый «Выезд на природу»
+    } else if (cue?.kind && kindSource !== "model") {
+      eventKind = cue.kind; kindSource = "phrase";
+    }
+  }
+  // Для профиля (дресс-код, вещи, бюджет) и планировщика — ближайший из готовых форматов
+  const preset = KINDS.find(k => k === eventKind);
+  const base = preset ? null : basePresetFor(eventKind);
+  const kind = preset ?? base?.preset ?? KINDS[1];
+  // Площадка — под само место («Турция», «аэропорт», «ущелье») или занятие («Боулинг» → боулинги)
+  const trip = destination
+    ? { search: destination.name, label: (destination.foreign ? "venueTypeTrip" : "venueTypeNature") as MessageKey, proxy: "nature" as Venue, exact: true }
+    : cue ? { ...cue, exact: false } : null;
+  const activity = trip ?? (kindSource === "model" ? null : activityVenueFor(eventKind));
   const span = (slot: Slot) => u.spans.find(s => s.slot === slot);
   const unsure = new Set<Slot>();
   const fields: FieldInsight[] = u.spans.map(s => ({ slot: s.slot, text: s.text, confidence: s.confidence, used: true }));
@@ -87,28 +134,35 @@ export function mlDraft(prompt: string, locale: Locale, now: Clock): { draft: Ag
     budget: perGuest,
     date,
     hour: time ? Number(time.slice(0, 2)) : null,
-    venue: place ? venueOf(place) : null,
+    venue: place && !trip ? venueOf(place) : activity?.proxy ?? null,
   });
   const startTime = time ?? `${String(p.best.hour).padStart(2, "0")}:00`;
   const patchFor = (o: { date: string; hour: number; venue: Venue }): PlanPatch => ({
     starts_at: `${o.date}T${time && o.hour === Number(time.slice(0, 2)) ? time : `${String(o.hour).padStart(2, "0")}:00`}`,
     date_hint: o.date,
-    location_name: place ? placeName(place, u.lang) : o.venue === "home" ? t("venueTypeHome") : "",
-    venueSearch: place ? suggestedVenueQuery(place, prompt) : VENUE_QUERY[o.venue] ? suggestedVenueQuery(VENUE_QUERY[o.venue], prompt) : "",
+    location_name: destination ? destination.name : place ? placeName(place, u.lang) : o.venue === "home" ? t("venueTypeHome") : "",
+    venueSearch: trip?.exact ? trip.search
+      : place && !trip ? suggestedVenueQuery(place, prompt)
+      : activity ? suggestedVenueQuery(activity.search, prompt)
+      : VENUE_QUERY[o.venue] ? suggestedVenueQuery(VENUE_QUERY[o.venue], prompt) : "",
   });
-  const rawTitle = titleSpan?.text.trim() || formatKind(kind, locale);
+  let rawTitle = titleSpan?.text.trim() || formatKind(eventKind, locale);
+  if (destination?.foreign && findDestination(rawTitle)?.name !== destination.name) rawTitle = `${rawTitle} · ${destination.name}`;
   const title = (rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1)).slice(0, 80);
   const collect = COLLECT.test(u.text);
+  const profileFits = kindSource === "model" || Boolean(base?.fits);
 
   const draft: AgentDraft = {
-    kind,
+    kind: eventKind,
     title,
-    description: t("fallbackInvitation", { kind: formatKind(kind, locale).toLowerCase() }),
+    description: t("fallbackInvitation", { kind: formatKind(eventKind, locale).toLowerCase() }),
     ...patchFor(p.best),
     starts_at: `${p.best.date}T${startTime}`,
     address: "",
-    dress_code: dressSpan ? [dressSpan.text.slice(0, 40)] : profile.dress_code,
-    bring: profile.bring,
+    // Для нового формата вещи и дресс-код из профиля похожего берём, только если они общие
+    // (спорт, природа); для «Кино» книги и закладки не нужны — пусть организатор впишет сам.
+    dress_code: dressSpan ? [dressSpan.text.slice(0, 40)] : profileFits ? profile.dress_code : [],
+    bring: profileFits ? profile.bring : [],
     estimatePerGuest: perGuest,
     agenda: t("agendaDefault"),
     fund: collect ? {
@@ -123,7 +177,8 @@ export function mlDraft(prompt: string, locale: Locale, now: Clock): { draft: Ag
     insight: {
       engine: "ml",
       restoredText: u.restored ? u.text : null,
-      kind: { value: kind, confidence: u.kind.confidence },
+      kind: { value: eventKind, confidence: kindConfidence, source: kindSource, preset: kind },
+      venueLabel: place && !trip ? null : activity?.label ?? null,
       fields,
       unsure: [...unsure],
       plan: p,
