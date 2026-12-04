@@ -36,7 +36,14 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
   const editPending = useRef(false);
 
   const [agentRequestId, setAgentRequestId] = useState<string>();
-  const [kind, setKind] = useState<string>(initial?.kind ?? KINDS[1]);
+  // Тип встречи: один из готовых или свой («волейбол», «бар»). В базе это обычный текст.
+  const initialKind = initial?.kind ?? KINDS[1];
+  const initialIsPreset = KINDS.some((k) => k === initialKind);
+  const [preset, setPreset] = useState<string>(initialIsPreset ? initialKind : "");
+  const [customKind, setCustomKind] = useState(initialIsPreset ? "" : initialKind);
+  const kind = customKind.trim() || preset || KINDS[1];
+  const setKind = (value: string) => { setPreset(value); setCustomKind(""); };
+  const activePreset = customKind.trim() ? null : preset || KINDS[1];
   const [title, setTitle] = useState(initial?.title ?? "");
   const [startsAt, setStartsAt] = useState(initialTime);
   const [place, setPlace] = useState(initial?.location_name ?? "");
@@ -63,7 +70,8 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
 
   function applyDraft(draft: AgentDraft, requestId?: string, quiet = false) {
     setAgentRequestId(requestId);
-    setKind(draft.kind);
+    if (KINDS.some((k) => k === draft.kind)) setKind(draft.kind);
+    else setCustomKind(draft.kind); // новый формат от ML-агента: «Волейбол», «Квиз»
     setTitle(draft.title);
     setDescription(draft.description);
     if (draft.agenda) setAgenda(draft.agenda);
@@ -202,13 +210,25 @@ export function NewEventForm({ copy, edit }: { copy?: EventCopy; edit?: EventEdi
               <button
                 key={k}
                 type="button"
-                aria-pressed={kind === k}
+                aria-pressed={activePreset === k}
                 onClick={() => setKind(k)}
-                className={`chip ${kind === k ? "bg-ink text-white" : "bg-transparent"}`}
+                className={`chip ${activePreset === k ? "bg-ink text-white" : "bg-transparent"}`}
               >
                 {formatKind(k, locale)}
               </button>
             ))}
+            {/* Свой тип — такая же «таблетка» в общем ряду, только с полем ввода */}
+            <input
+              id="custom-kind"
+              value={customKind}
+              onChange={(e) => setCustomKind(e.target.value)}
+              maxLength={40}
+              aria-label={t("kindCustomLabel")}
+              placeholder={t("kindCustomPlaceholder")}
+              // ширина по тексту (или по подсказке, пока пусто), как у соседних кнопок
+              style={{ width: `calc(${Math.max(customKind.length, t("kindCustomPlaceholder").length)}ch + 2.75rem)` }}
+              className={`chip chip-input${customKind.trim() ? " chip-input--filled" : ""}`}
+            />
           </div>
         </section>
 
